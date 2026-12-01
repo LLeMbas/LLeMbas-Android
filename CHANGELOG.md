@@ -5,7 +5,7 @@ is in alpha and releases come off `main`.
 
 ## Unreleased
 
-## 1.0.0-beta.17 — 2026-12-01
+## [1.0.0-beta.17] — 2026-12-01
 
 How the app connects to an instance, brought in line with the other LLeMbas clients. Fixes only.
 
