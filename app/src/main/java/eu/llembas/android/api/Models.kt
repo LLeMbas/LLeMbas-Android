@@ -33,6 +33,12 @@ data class Discovery(
     @SerialName("app_api") val appApi: Int = 0,
     val login: Login = Login(),
     val scopes: List<String> = emptyList(),
+    /**
+     * The oldest version of each client the instance works with, by product (`{"android": "1.0.0"}`).
+     * Kept as whatever the document says -- read through [minClient], so that a shape this app
+     * does not expect is "says nothing", never "not a LLeMbas instance".
+     */
+    @SerialName("min_clients") val minClients: JsonElement? = null,
 ) {
     @Serializable
     data class Login(val device: DeviceLogin = DeviceLogin())

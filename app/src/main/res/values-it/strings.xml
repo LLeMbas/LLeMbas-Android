@@ -15,6 +15,8 @@
     <string name="signin_too_new">Questa istanza usa un\'API per l\'app più recente di questa app. Aggiorna l\'app.</string>
     <string name="signin_not_lembas">Non c\'è nessuna istanza LLeMbas a quell\'indirizzo.</string>
     <string name="signin_failed">Non è stato possibile completare l\'accesso (%1$s). Riprova.</string>
+    <string name="signin_app_too_old">Questa istanza richiede LLeMbas per Android %1$s o successivo, e questa è la %2$s. Aggiorna l\'app.</string>
+    <string name="signin_other_origin">Questa istanza indica per l\'accesso un indirizzo diverso (%1$s) da quello che hai scritto. Il suo proxy deve inoltrare l\'indirizzo con cui viene raggiunta.</string>
     <string name="address_needs_https">Questa app richiede un indirizzo https://: il semplice http non è supportato.</string>
     <string name="address_unreadable">L\'app non può usare questo indirizzo. Scrivi l\'indirizzo dell\'istanza, ad esempio llm.example.org.</string>
     <string name="server_answered">Il server ha risposto %1$s.</string>

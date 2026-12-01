@@ -3,6 +3,7 @@ package eu.llembas.android
 import eu.llembas.android.api.Address
 import eu.llembas.android.api.ApiClient
 import eu.llembas.android.api.ApiException
+import eu.llembas.android.api.Discovery
 import eu.llembas.android.api.Doorstep
 import eu.llembas.android.api.Frame
 import eu.llembas.android.api.LembasJson
@@ -15,13 +16,20 @@ import eu.llembas.android.api.StreamClient
 import eu.llembas.android.api.USER_AGENT
 import eu.llembas.android.api.address
 import eu.llembas.android.api.fit
+import eu.llembas.android.api.minClient
+import eu.llembas.android.api.olderThan
+import eu.llembas.android.api.onOrigin
 import eu.llembas.android.api.refusedToken
 import eu.llembas.android.api.reopened
 import eu.llembas.android.api.retryAfterSeconds
+import eu.llembas.android.api.sameBase
 import eu.llembas.android.api.userAgent
+import eu.llembas.android.api.versionNumbers
 import eu.llembas.android.auth.Instance
 import eu.llembas.android.auth.InstanceLogic
+import eu.llembas.android.auth.Prefs
 import eu.llembas.android.ui.Trouble
+import eu.llembas.android.ui.signin.newerAppNeeded
 import eu.llembas.android.ui.signin.pollEnd
 import eu.llembas.android.ui.signin.refusal
 import eu.llembas.android.ui.trouble
@@ -109,6 +117,153 @@ class ConnectionTest {
         assertEquals(R.string.address_unreadable, refusal(Address.Unreadable))
         assertNull(refusal(Address.Empty))
         assertNull(refusal(Address.Base("https://example.org")))
+    }
+
+    // --- Which address is kept, and which instance a sign-in is ---------------------------------
+
+    private val listed = ListSerializer(Instance.serializer())
+
+    /** What a version of the app before this one stored: the instance's own word for its address, and an id made of it. */
+    private val stored = """[
+        {"id":"alice@https://home.example","base":"https://home.example","name":"Home","email":"alice","sealedToken":"t1"},
+        {"id":"bob@https://Work.example:8443","base":"https://Work.example:8443","name":"Work","email":"bob","sealedToken":"t2"}
+    ]"""
+
+    @Test
+    fun anInstanceFromBeforeIsUntouchedByTheUpgrade() {
+        val read = LembasJson.decodeFromString(listed, stored)
+        // Nothing is made again on reading: the id, the base and the token are what was stored, to the letter.
+        assertEquals(listOf("alice@https://home.example", "bob@https://Work.example:8443"), read.map { it.id })
+        assertEquals(listOf("https://home.example", "https://Work.example:8443"), read.map { it.base })
+        assertEquals(listOf("t1", "t2"), read.map { it.sealedToken })
+        assertTrue(read.none { it.signedOut })
+        // Which one is in use and which is the default are found by those same ids.
+        assertEquals(read[1], InstanceLogic.pickActive(read, "bob@https://Work.example:8443", "alice@https://home.example"))
+        assertEquals(read[0], InstanceLogic.pickDefault(read, "alice@https://home.example"))
+        // And what is kept per instance is still found under them.
+        val prefs = Prefs().withInstance(read[1].id) { it.copy(assistantModel = "fast-work") }
+        assertEquals("fast-work", prefs.forInstance(LembasJson.decodeFromString(listed, stored)[1].id).assistantModel)
+    }
+
+    @Test
+    fun aSignInToAnInstanceAlreadyHereRefreshesItAndAddsNoTwin() {
+        val before = LembasJson.decodeFromString(listed, stored)
+        // Typed by another name than the one stored; the instance still says the old one of itself.
+        val again = InstanceLogic.signedIn(
+            before,
+            typed = "https://home.example.net",
+            said = "https://home.example/",
+            name = "Home",
+            email = "Alice",
+            sealedToken = "t9",
+        )
+        assertEquals("alice@https://home.example", again.id)
+        assertEquals("https://home.example.net", again.base)
+        assertEquals("t9", again.sealedToken)
+        assertEquals("alice", again.email)
+        val (list, active, default) = InstanceLogic.afterAdd(before, again, "bob@https://Work.example:8443")
+        assertEquals(2, list.size)
+        assertEquals(setOf("alice@https://home.example", "bob@https://Work.example:8443"), list.map { it.id }.toSet())
+        assertEquals("alice@https://home.example", active)
+        assertEquals("bob@https://Work.example:8443", default)
+        // Another account at the same address is another instance, as it always was.
+        val carol = InstanceLogic.signedIn(
+            before,
+            typed = "https://home.example",
+            said = "https://home.example",
+            name = "Home",
+            email = "carol",
+            sealedToken = "t3",
+        )
+        assertEquals("carol@https://home.example", carol.id)
+        assertEquals(3, InstanceLogic.afterAdd(before, carol, null).first.size)
+        // And the same account somewhere else is a new one too: its id is made of the typed address.
+        val elsewhere = InstanceLogic.signedIn(before, typed = "https://other.example", said = "", name = "Other", email = "alice", sealedToken = "t4")
+        assertEquals("alice@https://other.example", elsewhere.id)
+        assertEquals("https://other.example", elsewhere.base)
+    }
+
+    @Test
+    fun aSignedOutInstanceSignedInToAgainIsItselfAgain() {
+        val before = LembasJson.decodeFromString(listed, stored).map { it.copy(signedOut = true) }
+        val again = InstanceLogic.signedIn(before, typed = "https://home.example", said = "", name = "Home", email = "alice", sealedToken = "t9")
+        assertEquals("alice@https://home.example", again.id)
+        assertFalse(again.signedOut)
+        assertTrue(InstanceLogic.afterAdd(before, again, null).first.single { it.id == "bob@https://Work.example:8443" }.signedOut)
+    }
+
+    @Test
+    fun anAddressTypedInItsVariantsIsOneInstance() {
+        val before = LembasJson.decodeFromString(listed, stored)
+        val variants = listOf("work.example:8443", "HTTPS://WORK.example:8443/", "https://work.example:8443/chat?x=1#y", " https://Work.Example:8443 ")
+        for (typed in variants) {
+            val base = (address(typed) as Address.Base).url
+            assertEquals(typed, "https://work.example:8443", base)
+            val again = InstanceLogic.signedIn(before, typed = base, said = "", name = "Work", email = "bob", sealedToken = "t9")
+            // The entry stored with a capital in its base is found, and keeps its id as it was stored.
+            assertEquals(typed, "bob@https://Work.example:8443", again.id)
+            assertEquals(typed, 2, InstanceLogic.afterAdd(before, again, null).first.size)
+        }
+        assertTrue(sameBase("https://example.org", "https://EXAMPLE.org:443/"))
+        assertFalse(sameBase("https://example.org", "https://example.org:8443"))
+        assertFalse(sameBase("https://example.org", "https://www.example.org"))
+        // A base the rule does not read (an older version stored what the instance said) is compared as it stands.
+        assertTrue(sameBase("http://inside.example:8000", "http://Inside.example:8000/"))
+        assertFalse(sameBase("http://inside.example:8000", "https://inside.example:8000"))
+    }
+
+    @Test
+    fun theSignInGoesOnlyToTheAddressThatWasTyped() {
+        assertTrue(onOrigin("https://llm.example.org", "https://llm.example.org/api/device/code"))
+        assertTrue(onOrigin("https://llm.example.org", "https://LLM.example.org:443/api/device/token"))
+        assertFalse(onOrigin("https://llm.example.org", "https://other.example.org/api/device/code"))
+        assertFalse(onOrigin("https://llm.example.org", "http://llm.example.org/api/device/code"))
+        assertFalse(onOrigin("https://llm.example.org", "https://llm.example.org:8443/api/device/code"))
+        assertFalse(onOrigin("https://llm.example.org", ""))
+    }
+
+    // --- An instance that needs a newer app ------------------------------------------------------
+
+    private fun found(json: String) = LembasJson.decodeFromString(Discovery.serializer(), json)
+
+    @Test
+    fun versionsCompareByTheirNumbers() {
+        assertTrue(olderThan("1.0.0-beta.9", "1.0.0-beta.10"))
+        assertFalse(olderThan("1.0.0-beta.10", "1.0.0-beta.9"))
+        assertTrue(olderThan("1.0.0-beta.16", "1.0.0"))
+        assertFalse(olderThan("1.0.0", "1.0.0-beta.99"))
+        assertFalse(olderThan("1.0.0-beta.16", "1.0.0-beta.16"))
+        assertTrue(olderThan("1.9.9", "1.10.0"))
+        assertTrue(olderThan("1.0.0", "2.0.0-beta.1"))
+        assertFalse(olderThan("2.0.0-beta.1", "1.99.99"))
+        // A build's own mark is left off: a test build of beta.16 is beta.16.
+        assertFalse(olderThan("1.0.0-beta.16-debug.412", "1.0.0-beta.16"))
+        assertTrue(olderThan("1.0.0-beta.16-debug.412", "1.0.0-beta.17"))
+        assertFalse(olderThan("1.0.0-notifications", "1.0.0"))
+        assertEquals(versionNumbers("1.0.0"), versionNumbers("v1.0.0"))
+        // Nonsense locks nobody out.
+        assertFalse(olderThan("1.0.0", "newest"))
+        assertFalse(olderThan("dev", "9.9.9"))
+        assertNull(versionNumbers("1.0"))
+    }
+
+    @Test
+    fun anInstanceMaySayWhichAppIsTooOld() {
+        val says = found("""{"service":"lembas","min_clients":{"android":"1.0.0","desktop":"1.2.0"},"something_new":{"a":[1,2]}}""")
+        assertEquals("1.0.0", says.minClient())
+        assertEquals("1.0.0", newerAppNeeded(says, "1.0.0-beta.16"))
+        assertNull(newerAppNeeded(says, "1.0.0"))
+        assertNull(newerAppNeeded(says, "1.0.1-debug.3"))
+        // Said of other products only, or not at all: nothing is asked of this app.
+        assertNull(found("""{"service":"lembas","min_clients":{"desktop":"9.0.0"}}""").minClient())
+        assertNull(found("""{"service":"lembas"}""").minClient())
+        // A shape this app does not expect is "says nothing" -- the document is still read.
+        assertNull(found("""{"service":"lembas","min_clients":["android"]}""").minClient())
+        assertNull(found("""{"service":"lembas","min_clients":{"android":7}}""").minClient())
+        assertNull(found("""{"service":"lembas","min_clients":{"android":null}}""").minClient())
+        assertNull(found("""{"service":"lembas","min_clients":null}""").minClient())
+        // Another service's rule is not a rule.
+        assertNull(newerAppNeeded(found("""{"service":"other","min_clients":{"android":"9.0.0"}}"""), "1.0.0"))
     }
 
     // --- Who asks ------------------------------------------------------------------------------

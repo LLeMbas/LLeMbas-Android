@@ -29,6 +29,8 @@ STRINGS: dict[str, str] = {
     # when an instance signed this phone out.
     "signin_not_lembas": "There is no LLeMbas instance at that address.",
     "signin_failed": "The sign-in could not be completed (%1$s). Try again.",
+    "signin_app_too_old": "This instance needs LLeMbas for Android %1$s or newer, and this is %2$s. Update the app.",
+    "signin_other_origin": "This instance names another address for signing in (%1$s) than the one you typed. Its proxy has to pass on the address it is reached by.",
     "address_needs_https": "This app needs an https:// address: plain http is not supported.",
     "address_unreadable": "That is not an address this app can use. Type the instance's address, like llm.example.org.",
     "server_answered": "The server answered %1$s.",

@@ -15,6 +15,8 @@
     <string name="signin_too_new">Ez a példány újabb alkalmazás-API-t használ, mint ez az alkalmazás. Frissítse az alkalmazást.</string>
     <string name="signin_not_lembas">Ezen a címen nincs LLeMbas példány.</string>
     <string name="signin_failed">A bejelentkezést nem sikerült befejezni (%1$s). Próbálja újra.</string>
+    <string name="signin_app_too_old">Ehhez a példányhoz az Androidos LLeMbas %1$s vagy újabb verziója kell, ez pedig a %2$s. Frissítse az alkalmazást.</string>
+    <string name="signin_other_origin">Ez a példány más címet ad meg a bejelentkezéshez (%1$s), mint amit beírt. A proxyjának tovább kell adnia azt a címet, amelyen elérik.</string>
     <string name="address_needs_https">Ehhez az alkalmazáshoz https:// cím kell: a sima http nem támogatott.</string>
     <string name="address_unreadable">Ezt a címet az alkalmazás nem tudja használni. Írja be a példány címét, például llm.example.org.</string>
     <string name="server_answered">A kiszolgáló válasza: %1$s.</string>

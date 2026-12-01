@@ -1,5 +1,8 @@
 package eu.llembas.android.api
 
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+
 /**
  * The app API this app reads: 2, the server's 2.0 (no canvas, no `knowledge_bases`, the `show`
  * card and its route, and the person's files). A server with a newer one is told about, not
@@ -28,4 +31,39 @@ fun fit(found: Discovery): ServerFit {
         found.appApi > APP_API -> ServerFit.TOO_NEW
         else -> ServerFit.FITS
     }
+}
+
+/** This app's name among the products a discovery document's `min_clients` lists. */
+const val PRODUCT = "android"
+
+/** The oldest version of [product] the instance says it works with, or null: nothing said, or not in words this app reads. */
+fun Discovery.minClient(product: String = PRODUCT): String? {
+    val said = (minClients as? JsonObject)?.get(product) as? JsonPrimitive ?: return null
+    return said.takeIf { it.isString }?.content?.trim()?.ifEmpty { null }
+}
+
+private val VERSION = Regex("""^v?(\d+)\.(\d+)\.(\d+)(?:-beta\.(\d+))?""")
+
+/**
+ * A version as numbers that compare: `1.2.3` or `1.2.3-beta.4`, a release above every beta of
+ * itself. Whatever follows is a build's own mark (`-debug.12`, a flavour) and is left off. Null
+ * for what is no such version.
+ */
+fun versionNumbers(text: String): List<Int>? {
+    val match = VERSION.find(text.trim()) ?: return null
+    val (major, minor, patch, beta) = match.destructured
+    val parts = listOf(major.toIntOrNull(), minor.toIntOrNull(), patch.toIntOrNull(), if (beta.isEmpty()) Int.MAX_VALUE else beta.toIntOrNull())
+    return if (parts.any { it == null }) null else parts.filterNotNull()
+}
+
+/**
+ * Whether the version [mine] is older than [needed]. By numbers, never as text: `1.0.0-beta.10`
+ * is newer than `1.0.0-beta.9`, and `1.0.0` newer than both. False when either cannot be read:
+ * a document that says nonsense locks nobody out.
+ */
+fun olderThan(mine: String, needed: String): Boolean {
+    val own = versionNumbers(mine) ?: return false
+    val least = versionNumbers(needed) ?: return false
+    for (i in own.indices) if (own[i] != least[i]) return own[i] < least[i]
+    return false
 }

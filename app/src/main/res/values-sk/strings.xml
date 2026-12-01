@@ -15,6 +15,8 @@
     <string name="signin_too_new">Táto inštancia používa novšie API pre aplikácie než táto aplikácia. Aktualizujte aplikáciu.</string>
     <string name="signin_not_lembas">Na tejto adrese nie je žiadna inštancia LLeMbas.</string>
     <string name="signin_failed">Prihlásenie sa nepodarilo dokončiť (%1$s). Skúste to znova.</string>
+    <string name="signin_app_too_old">Táto inštancia potrebuje LLeMbas pre Android %1$s alebo novší, a toto je %2$s. Aktualizujte aplikáciu.</string>
+    <string name="signin_other_origin">Táto inštancia uvádza na prihlásenie inú adresu (%1$s), než akú ste zadali. Jej proxy musí odovzdávať adresu, na ktorej je dostupná.</string>
     <string name="address_needs_https">Táto aplikácia potrebuje adresu https://: obyčajné http nie je podporované.</string>
     <string name="address_unreadable">Túto adresu aplikácia nevie použiť. Zadajte adresu inštancie, napríklad llm.example.org.</string>
     <string name="server_answered">Server odpovedal %1$s.</string>

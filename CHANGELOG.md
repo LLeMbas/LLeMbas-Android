@@ -20,6 +20,15 @@ How the app connects to an instance, brought in line with the other LLeMbas clie
   `example.org:8443/` are read as the other LLeMbas clients read them: the scheme in any case,
   the host in lower case, the path dropped. An `http://` address is answered where it is typed
   -- this app needs https -- instead of failing later with a library's error.
+- **The address you typed is the one kept.** A new sign-in stores the address as it was typed
+  (read by the rule above), not the one the instance says of itself, and the sign-in itself goes
+  only to that address: an instance whose proxy makes it name another host says so in words.
+  Instances already on the phone are untouched -- same entry, same token, same settings, same
+  notifications -- and signing in again to one of them, by either address, refreshes that entry
+  rather than adding a second one.
+- **An instance can say the app is too old.** Where an instance names the oldest version of
+  the app it works with (`min_clients` in its discovery document) and this one is older, the app
+  says so with both versions and does not go on.
 - **Each failure says what it is.** Cannot be reached, did not answer in time, a certificate the
   phone does not trust (with where to install the CA), no LLeMbas instance at the address, "the
   server answered 502", an instance too old, an app too old: one sentence each. A server in

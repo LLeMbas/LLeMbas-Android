@@ -90,11 +90,10 @@ import eu.llembas.android.api.LembasJson
 import eu.llembas.android.api.ReplyFrame
 import eu.llembas.android.api.ReportsFrame
 import eu.llembas.android.api.SearchHit
-import eu.llembas.android.api.fit
 import eu.llembas.android.auth.Instance
 import eu.llembas.android.lembas
 import eu.llembas.android.ui.explain
-import eu.llembas.android.ui.signin.refusal
+import eu.llembas.android.ui.signin.unfit
 import eu.llembas.android.ui.theme.LocalPalette
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -200,7 +199,7 @@ class ChatsViewModel(app: Application) : AndroidViewModel(app) {
     val state = _state.asStateFlow()
 
     /** Why this instance is refused, once it was asked what it is; null while it fits. */
-    private var refused: Int? = null
+    private var refused: String? = null
     private var checked = false
 
     /** Read the list; the rows already shown stay while it is read again. */
@@ -214,11 +213,11 @@ class ChatsViewModel(app: Application) : AndroidViewModel(app) {
                 if (!checked) {
                     runCatching { Doorstep().discover(api.base) }.onSuccess {
                         checked = true
-                        refused = refusal(fit(it))
+                        refused = getApplication<Application>().unfit(it)
                     }
                 }
                 refused?.let { said ->
-                    _state.value = ChatsState(error = getApplication<Application>().getString(said))
+                    _state.value = ChatsState(error = said)
                     return@launch
                 }
                 val told = reportsTold

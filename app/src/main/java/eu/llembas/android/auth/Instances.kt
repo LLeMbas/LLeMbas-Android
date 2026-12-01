@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import eu.llembas.android.api.ApiClient
 import eu.llembas.android.api.LembasJson
+import eu.llembas.android.api.sameBase
 import eu.llembas.android.wake.WakeAttempt
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -23,6 +24,10 @@ import javax.crypto.spec.GCMParameterSpec
 
 /**
  * One instance this phone is signed in to. The token is stored encrypted, never in the clear.
+ * [base] is the address the person typed, as the address rule reads it; what the instance says
+ * of its own address is not kept. [id] is a key and nothing more: whatever it was made from, it
+ * is never taken apart or made again -- the choices kept for the instance, its notifications and
+ * its push registration all hang on it.
  * [signedOut]: the instance refused that token (it was revoked there, or it expired). The entry
  * stays -- with its place in the list and every choice kept for it -- until the person signs in
  * again, which replaces the token, or removes it; meanwhile nothing more is asked with it.
@@ -92,6 +97,21 @@ object InstanceLogic {
 
     fun pickActive(instances: List<Instance>, activeId: String?, defaultId: String?): Instance? =
         instances.firstOrNull { it.id == activeId } ?: pickDefault(instances, defaultId)
+
+    /**
+     * The entry a finished sign-in is kept as. An instance already here for the same account --
+     * its stored base is the address just typed, or the one the instance says of itself
+     * ([said], which older versions of the app stored) -- is that same instance: it keeps its
+     * id, and so everything kept under it, and gets the new token and the typed address. Only an
+     * instance that is not here yet is a new entry, its id made from the typed address.
+     */
+    fun signedIn(instances: List<Instance>, typed: String, said: String, name: String, email: String, sealedToken: String): Instance {
+        val twin = instances.firstOrNull {
+            it.email.equals(email, ignoreCase = true) && (sameBase(it.base, typed) || (said.isNotBlank() && sameBase(it.base, said)))
+        }
+        return twin?.copy(base = typed, name = name, sealedToken = sealedToken, signedOut = false)
+            ?: Instance(id = "$email@$typed", base = typed, name = name, email = email, sealedToken = sealedToken)
+    }
 
     /** Adding [added] replaces any existing entry with the same id, makes it active, and sets it
      *  as default only when no surviving default exists yet. */
@@ -239,22 +259,21 @@ class InstanceStore(private val context: Context) {
 
     fun clientFor(instance: Instance): ApiClient = ApiClient(instance.base, TokenCipher.open(instance.sealedToken))
 
-    suspend fun add(base: String, name: String, email: String, token: String): Instance {
-        val instance = Instance(
-            id = "$email@$base",
-            base = base,
-            name = name,
-            email = email,
-            sealedToken = TokenCipher.seal(token),
-        )
+    /**
+     * A sign-in finished: at [base], the address the person typed as the address rule reads it,
+     * which is the one kept. [said] is the instance's own word for its address -- never stored,
+     * and looked at only to know an instance signed in to before ([InstanceLogic.signedIn]).
+     */
+    suspend fun add(base: String, said: String, name: String, email: String, token: String) {
+        val locked = TokenCipher.seal(token)
         context.store.edit { prefs ->
             val all = prefs[INSTANCES]?.let { runCatching { LembasJson.decodeFromString(listSerializer, it) }.getOrNull() } ?: emptyList()
+            val instance = InstanceLogic.signedIn(all, base, said, name, email, locked)
             val (next, activeId, defaultId) = InstanceLogic.afterAdd(all, instance, prefs[DEFAULT])
             prefs[INSTANCES] = LembasJson.encodeToString(listSerializer, next)
             prefs[ACTIVE] = activeId
             prefs[DEFAULT] = defaultId
         }
-        return instance
     }
 
     /**

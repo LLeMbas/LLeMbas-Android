@@ -15,6 +15,8 @@
     <string name="signin_too_new">Cette instance utilise une API d\'application plus récente que cette application. Mettez à jour l\'application.</string>
     <string name="signin_not_lembas">Il n\'y a pas d\'instance LLeMbas à cette adresse.</string>
     <string name="signin_failed">La connexion n\'a pas pu aboutir (%1$s). Réessayez.</string>
+    <string name="signin_app_too_old">Cette instance nécessite LLeMbas pour Android %1$s ou plus récent, et ceci est la version %2$s. Mettez à jour l\'application.</string>
+    <string name="signin_other_origin">Cette instance indique pour la connexion une autre adresse (%1$s) que celle que vous avez saisie. Son proxy doit transmettre l\'adresse par laquelle elle est jointe.</string>
     <string name="address_needs_https">Cette application a besoin d\'une adresse https:// : le simple http n\'est pas pris en charge.</string>
     <string name="address_unreadable">L\'application ne peut pas utiliser cette adresse. Saisissez l\'adresse de l\'instance, par exemple llm.example.org.</string>
     <string name="server_answered">Le serveur a répondu %1$s.</string>

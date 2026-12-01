@@ -16,6 +16,8 @@
     <string name="signin_too_new">This instance speaks a newer app API than this app. Update the app.</string>
     <string name="signin_not_lembas">There is no LLeMbas instance at that address.</string>
     <string name="signin_failed">The sign-in could not be completed (%1$s). Try again.</string>
+    <string name="signin_app_too_old">This instance needs LLeMbas for Android %1$s or newer, and this is %2$s. Update the app.</string>
+    <string name="signin_other_origin">This instance names another address for signing in (%1$s) than the one you typed. Its proxy has to pass on the address it is reached by.</string>
     <string name="address_needs_https">This app needs an https:// address: plain http is not supported.</string>
     <string name="address_unreadable">That is not an address this app can use. Type the instance\'s address, like llm.example.org.</string>
     <string name="server_answered">The server answered %1$s.</string>

@@ -3,6 +3,7 @@
 package eu.llembas.android.ui.signin
 
 import android.app.Application
+import android.content.Context
 import android.net.Uri
 import android.os.Build
 import androidx.browser.customtabs.CustomTabsIntent
@@ -48,13 +49,18 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
+import eu.llembas.android.BuildConfig
 import eu.llembas.android.R
 import eu.llembas.android.api.Address
 import eu.llembas.android.api.ApiException
+import eu.llembas.android.api.Discovery
 import eu.llembas.android.api.Doorstep
 import eu.llembas.android.api.ServerFit
 import eu.llembas.android.api.address
 import eu.llembas.android.api.fit
+import eu.llembas.android.api.minClient
+import eu.llembas.android.api.olderThan
+import eu.llembas.android.api.onOrigin
 import eu.llembas.android.auth.Instance
 import eu.llembas.android.lembas
 import eu.llembas.android.ui.explain
@@ -84,6 +90,22 @@ fun refusal(fit: ServerFit): Int? = when (fit) {
     ServerFit.NOT_LEMBAS -> R.string.signin_not_lembas
     ServerFit.TOO_OLD -> R.string.signin_too_old
     ServerFit.TOO_NEW -> R.string.signin_too_new
+}
+
+/**
+ * Whether the instance [found] describes asks for a newer app than [version]: the version it
+ * needs, or null. Asked only of a LLeMbas instance -- what another service says is not a rule.
+ */
+fun newerAppNeeded(found: Discovery, version: String): String? = found.minClient()?.takeIf { found.service == "lembas" && olderThan(version, it) }
+
+/**
+ * Why this app will not work with the instance [found] describes, in words, or null when it
+ * will. An instance that names an oldest version for this app, above [version], says so with
+ * both versions -- "update the app" -- before anything else is asked of it.
+ */
+fun Context.unfit(found: Discovery, version: String = BuildConfig.VERSION_NAME): String? {
+    newerAppNeeded(found, version)?.let { needed -> return getString(R.string.signin_app_too_old, needed, version) }
+    return refusal(fit(found))?.let { getString(it) }
 }
 
 /** The sentence for an address that cannot be used as it was typed, or null for one that can (or for none yet). */
@@ -126,8 +148,17 @@ class SignInViewModel(app: Application) : AndroidViewModel(app) {
             val doorstep = Doorstep()
             try {
                 val found = doorstep.discover(base)
-                refusal(fit(found))?.let { said ->
-                    _state.value = SignInState.Failed(getApplication<Application>().getString(said))
+                getApplication<Application>().unfit(found)?.let { said ->
+                    _state.value = SignInState.Failed(said)
+                    return@launch
+                }
+                // The sign-in goes to the address that was typed and to no other host: where the
+                // document names its doors elsewhere (a proxy that does not pass the address on),
+                // that is said, rather than a code asked of a host the person never named.
+                val doors = found.login.device
+                if (!onOrigin(base, doors.code) || !onOrigin(base, doors.token)) {
+                    val named = doors.code.ifBlank { found.baseUrl }
+                    _state.value = SignInState.Failed(getApplication<Application>().getString(R.string.signin_other_origin, named))
                     return@launch
                 }
                 val device = getApplication<Application>().getString(R.string.device_name)
@@ -161,7 +192,8 @@ class SignInViewModel(app: Application) : AndroidViewModel(app) {
                         answer.accessToken != null -> {
                             val account = answer.account
                             getApplication<Application>().lembas.instances.add(
-                                base = found.baseUrl.ifEmpty { base }.trimEnd('/'),
+                                base = base,
+                                said = found.baseUrl,
                                 name = found.name,
                                 email = account?.email.orEmpty(),
                                 token = answer.accessToken,
