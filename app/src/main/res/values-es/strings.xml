@@ -13,6 +13,17 @@
     <string name="signin_expired">El código caducó antes de ser aprobado. Inténtelo de nuevo.</string>
     <string name="signin_too_old">Esta instancia usa una versión anterior de LLeMbas. Esta aplicación necesita LLeMbas 2.0 o posterior.</string>
     <string name="signin_too_new">Esta instancia habla una API de aplicaciones más reciente que esta aplicación. Actualice la aplicación.</string>
+    <string name="signin_not_lembas">No hay ninguna instancia de LLeMbas en esa dirección.</string>
+    <string name="signin_failed">No se pudo completar el inicio de sesión (%1$s). Inténtelo de nuevo.</string>
+    <string name="address_needs_https">Esta aplicación necesita una dirección https://: no se admite http sin cifrar.</string>
+    <string name="address_unreadable">La aplicación no puede usar esa dirección. Escriba la dirección de la instancia, por ejemplo llm.example.org.</string>
+    <string name="server_answered">El servidor respondió %1$s.</string>
+    <string name="timed_out">La instancia no respondió a tiempo.</string>
+    <string name="not_trusted">Este teléfono no confía en el certificado de la instancia: instale el certificado de su autoridad de certificación entre los certificados de usuario de Android (Ajustes, Seguridad, Cifrado y credenciales, Instalar un certificado).</string>
+    <string name="signed_out">%1$s cerró la sesión de este teléfono. Inicie sesión de nuevo para continuar: sus chats y lo que configuró aquí se conservan.</string>
+    <string name="signed_out_again">Iniciar sesión de nuevo</string>
+    <string name="signed_out_use">Usar %1$s</string>
+    <string name="signed_out_remove">Quitar esta instancia</string>
     <string name="new_chat">Nuevo chat</string>
     <string name="empty_chats">Aún no hay chats. No todos los que vagan están perdidos — empiece uno.</string>
     <string name="new_agent_chat">Nuevo chat de agente</string>

@@ -434,7 +434,18 @@
     "diff_show_less": "Zobrazit méně",
     "diff_more": "Další řádky, které se zde nezobrazují: %1$s.",
     "diff_endings": "Konce řádků se mění z %1$s na %2$s.",
-    "diff_cut": "Tato změna je příliš dlouhá na to, aby se zde porovnala. Zobrazen je jen její začátek."
+    "diff_cut": "Tato změna je příliš dlouhá na to, aby se zde porovnala. Zobrazen je jen její začátek.",
+    "signin_not_lembas": "Na této adrese není žádná instance LLeMbas.",
+    "signin_failed": "Přihlášení se nepodařilo dokončit (%1$s). Zkuste to znovu.",
+    "address_needs_https": "Tato aplikace potřebuje adresu https://: prosté http není podporováno.",
+    "address_unreadable": "Tuto adresu aplikace nedokáže použít. Zadejte adresu instance, například llm.example.org.",
+    "server_answered": "Server odpověděl %1$s.",
+    "timed_out": "Instance neodpověděla včas.",
+    "not_trusted": "Tento telefon nedůvěřuje certifikátu instance: nainstalujte certifikát její certifikační autority mezi uživatelské certifikáty Androidu (Nastavení, Zabezpečení, Šifrování a pověření, Instalovat certifikát).",
+    "signed_out": "%1$s tento telefon odhlásila. Přihlaste se znovu a pokračujte: vaše chaty i zdejší nastavení zůstávají.",
+    "signed_out_again": "Přihlásit se znovu",
+    "signed_out_use": "Použít %1$s",
+    "signed_out_remove": "Odebrat tuto instanci"
   },
   "de": {
     "about_version": "LLeMbas für Android %1$s",
@@ -872,7 +883,18 @@
     "diff_show_less": "Weniger anzeigen",
     "diff_more": "%1$s weitere Zeilen werden hier nicht angezeigt.",
     "diff_endings": "Die Zeilenenden ändern sich von %1$s zu %2$s.",
-    "diff_cut": "Diese Änderung ist zu lang, um hier verglichen zu werden. Nur ihr Anfang wird angezeigt."
+    "diff_cut": "Diese Änderung ist zu lang, um hier verglichen zu werden. Nur ihr Anfang wird angezeigt.",
+    "signin_not_lembas": "Unter dieser Adresse gibt es keine LLeMbas-Instanz.",
+    "signin_failed": "Die Anmeldung konnte nicht abgeschlossen werden (%1$s). Versuchen Sie es erneut.",
+    "address_needs_https": "Diese App braucht eine https://-Adresse: einfaches http wird nicht unterstützt.",
+    "address_unreadable": "Diese Adresse kann die App nicht verwenden. Geben Sie die Adresse der Instanz ein, zum Beispiel llm.example.org.",
+    "server_answered": "Der Server hat mit %1$s geantwortet.",
+    "timed_out": "Die Instanz hat nicht rechtzeitig geantwortet.",
+    "not_trusted": "Dieses Telefon vertraut dem Zertifikat der Instanz nicht: Installieren Sie das Zertifikat ihrer Zertifizierungsstelle unter den Nutzerzertifikaten von Android (Einstellungen, Sicherheit, Verschlüsselung & Anmeldedaten, Zertifikat installieren).",
+    "signed_out": "%1$s hat dieses Telefon abgemeldet. Melden Sie sich erneut an, um fortzufahren: Ihre Chats und Ihre Einstellungen hier bleiben erhalten.",
+    "signed_out_again": "Erneut anmelden",
+    "signed_out_use": "%1$s verwenden",
+    "signed_out_remove": "Diese Instanz entfernen"
   },
   "es": {
     "about_version": "LLeMbas para Android %1$s",
@@ -1309,7 +1331,18 @@
     "diff_show_less": "Mostrar menos",
     "diff_more": "Aquí no se muestran %1$s líneas más.",
     "diff_endings": "Los finales de línea cambian de %1$s a %2$s.",
-    "diff_cut": "Este cambio es demasiado largo para compararlo aquí. Solo se muestra su comienzo."
+    "diff_cut": "Este cambio es demasiado largo para compararlo aquí. Solo se muestra su comienzo.",
+    "signin_not_lembas": "No hay ninguna instancia de LLeMbas en esa dirección.",
+    "signin_failed": "No se pudo completar el inicio de sesión (%1$s). Inténtelo de nuevo.",
+    "address_needs_https": "Esta aplicación necesita una dirección https://: no se admite http sin cifrar.",
+    "address_unreadable": "La aplicación no puede usar esa dirección. Escriba la dirección de la instancia, por ejemplo llm.example.org.",
+    "server_answered": "El servidor respondió %1$s.",
+    "timed_out": "La instancia no respondió a tiempo.",
+    "not_trusted": "Este teléfono no confía en el certificado de la instancia: instale el certificado de su autoridad de certificación entre los certificados de usuario de Android (Ajustes, Seguridad, Cifrado y credenciales, Instalar un certificado).",
+    "signed_out": "%1$s cerró la sesión de este teléfono. Inicie sesión de nuevo para continuar: sus chats y lo que configuró aquí se conservan.",
+    "signed_out_again": "Iniciar sesión de nuevo",
+    "signed_out_use": "Usar %1$s",
+    "signed_out_remove": "Quitar esta instancia"
   },
   "fr": {
     "about_version": "LLeMbas pour Android %1$s",
@@ -1747,7 +1780,18 @@
     "diff_show_less": "Afficher moins",
     "diff_more": "%1$s lignes de plus ne sont pas affichées ici.",
     "diff_endings": "Les fins de ligne passent de %1$s à %2$s.",
-    "diff_cut": "Cette modification est trop longue pour être comparée ici. Seul son début est affiché."
+    "diff_cut": "Cette modification est trop longue pour être comparée ici. Seul son début est affiché.",
+    "signin_not_lembas": "Il n'y a pas d'instance LLeMbas à cette adresse.",
+    "signin_failed": "La connexion n'a pas pu aboutir (%1$s). Réessayez.",
+    "address_needs_https": "Cette application a besoin d'une adresse https:// : le simple http n'est pas pris en charge.",
+    "address_unreadable": "L'application ne peut pas utiliser cette adresse. Saisissez l'adresse de l'instance, par exemple llm.example.org.",
+    "server_answered": "Le serveur a répondu %1$s.",
+    "timed_out": "L'instance n'a pas répondu à temps.",
+    "not_trusted": "Ce téléphone ne fait pas confiance au certificat de l'instance : installez le certificat de son autorité de certification parmi les certificats utilisateur d'Android (Paramètres, Sécurité, Chiffrement et identifiants, Installer un certificat).",
+    "signed_out": "%1$s a déconnecté ce téléphone. Reconnectez-vous pour continuer : vos discussions et vos réglages ici sont conservés.",
+    "signed_out_again": "Se reconnecter",
+    "signed_out_use": "Utiliser %1$s",
+    "signed_out_remove": "Retirer cette instance"
   },
   "hu": {
     "about_version": "LLeMbas Androidra %1$s",
@@ -2185,7 +2229,18 @@
     "diff_show_less": "Kevesebb megjelenítése",
     "diff_more": "További %1$s sor itt nem látható.",
     "diff_endings": "A sorvégek megváltoznak: %1$s helyett %2$s.",
-    "diff_cut": "Ez a változás túl hosszú ahhoz, hogy itt össze lehessen hasonlítani. Csak az eleje látható."
+    "diff_cut": "Ez a változás túl hosszú ahhoz, hogy itt össze lehessen hasonlítani. Csak az eleje látható.",
+    "signin_not_lembas": "Ezen a címen nincs LLeMbas példány.",
+    "signin_failed": "A bejelentkezést nem sikerült befejezni (%1$s). Próbálja újra.",
+    "address_needs_https": "Ehhez az alkalmazáshoz https:// cím kell: a sima http nem támogatott.",
+    "address_unreadable": "Ezt a címet az alkalmazás nem tudja használni. Írja be a példány címét, például llm.example.org.",
+    "server_answered": "A kiszolgáló válasza: %1$s.",
+    "timed_out": "A példány nem válaszolt időben.",
+    "not_trusted": "Ez a telefon nem bízik a példány tanúsítványában: telepítse a hitelesítésszolgáltatója tanúsítványát az Android felhasználói tanúsítványai közé (Beállítások, Biztonság, Titkosítás és hitelesítési adatok, Tanúsítvány telepítése).",
+    "signed_out": "%1$s kijelentkeztette ezt a telefont. A folytatáshoz jelentkezzen be újra: a csevegései és az itteni beállításai megmaradnak.",
+    "signed_out_again": "Bejelentkezés újra",
+    "signed_out_use": "%1$s használata",
+    "signed_out_remove": "Példány eltávolítása"
   },
   "it": {
     "about_version": "LLeMbas per Android %1$s",
@@ -2622,7 +2677,18 @@
     "diff_show_less": "Mostra meno",
     "diff_more": "Altre %1$s righe non sono mostrate qui.",
     "diff_endings": "I fine riga cambiano da %1$s a %2$s.",
-    "diff_cut": "Questa modifica è troppo lunga per essere confrontata qui. Ne è mostrato solo l’inizio."
+    "diff_cut": "Questa modifica è troppo lunga per essere confrontata qui. Ne è mostrato solo l’inizio.",
+    "signin_not_lembas": "Non c'è nessuna istanza LLeMbas a quell'indirizzo.",
+    "signin_failed": "Non è stato possibile completare l'accesso (%1$s). Riprova.",
+    "address_needs_https": "Questa app richiede un indirizzo https://: il semplice http non è supportato.",
+    "address_unreadable": "L'app non può usare questo indirizzo. Scrivi l'indirizzo dell'istanza, ad esempio llm.example.org.",
+    "server_answered": "Il server ha risposto %1$s.",
+    "timed_out": "L'istanza non ha risposto in tempo.",
+    "not_trusted": "Questo telefono non considera attendibile il certificato dell'istanza: installa il certificato della sua autorità di certificazione tra i certificati utente di Android (Impostazioni, Sicurezza, Crittografia e credenziali, Installa un certificato).",
+    "signed_out": "%1$s ha disconnesso questo telefono. Accedi di nuovo per continuare: le tue chat e le impostazioni fatte qui restano.",
+    "signed_out_again": "Accedi di nuovo",
+    "signed_out_use": "Usa %1$s",
+    "signed_out_remove": "Rimuovi questa istanza"
   },
   "pl": {
     "about_version": "LLeMbas na Androida %1$s",
@@ -3059,7 +3125,18 @@
     "diff_show_less": "Pokaż mniej",
     "diff_more": "Dalsze wiersze, których tu nie pokazano: %1$s.",
     "diff_endings": "Końce wierszy zmieniają się z %1$s na %2$s.",
-    "diff_cut": "Ta zmiana jest zbyt długa, by ją tu porównać. Pokazano tylko jej początek."
+    "diff_cut": "Ta zmiana jest zbyt długa, by ją tu porównać. Pokazano tylko jej początek.",
+    "signin_not_lembas": "Pod tym adresem nie ma instancji LLeMbas.",
+    "signin_failed": "Nie udało się dokończyć logowania (%1$s). Spróbuj ponownie.",
+    "address_needs_https": "Ta aplikacja wymaga adresu https://: zwykłe http nie jest obsługiwane.",
+    "address_unreadable": "Aplikacja nie może użyć tego adresu. Wpisz adres instancji, na przykład llm.example.org.",
+    "server_answered": "Serwer odpowiedział: %1$s.",
+    "timed_out": "Instancja nie odpowiedziała na czas.",
+    "not_trusted": "Ten telefon nie ufa certyfikatowi instancji: zainstaluj certyfikat jej urzędu certyfikacji wśród certyfikatów użytkownika Androida (Ustawienia, Bezpieczeństwo, Szyfrowanie i dane logowania, Zainstaluj certyfikat).",
+    "signed_out": "%1$s wylogowała ten telefon. Zaloguj się ponownie, aby kontynuować: Twoje czaty i tutejsze ustawienia zostają.",
+    "signed_out_again": "Zaloguj się ponownie",
+    "signed_out_use": "Użyj %1$s",
+    "signed_out_remove": "Usuń tę instancję"
   },
   "sk": {
     "about_version": "LLeMbas pre Android %1$s",
@@ -3496,6 +3573,17 @@
     "diff_show_less": "Zobraziť menej",
     "diff_more": "Ďalšie riadky, ktoré sa tu nezobrazujú: %1$s.",
     "diff_endings": "Konce riadkov sa menia z %1$s na %2$s.",
-    "diff_cut": "Táto zmena je príliš dlhá na to, aby sa tu porovnala. Zobrazený je len jej začiatok."
+    "diff_cut": "Táto zmena je príliš dlhá na to, aby sa tu porovnala. Zobrazený je len jej začiatok.",
+    "signin_not_lembas": "Na tejto adrese nie je žiadna inštancia LLeMbas.",
+    "signin_failed": "Prihlásenie sa nepodarilo dokončiť (%1$s). Skúste to znova.",
+    "address_needs_https": "Táto aplikácia potrebuje adresu https://: obyčajné http nie je podporované.",
+    "address_unreadable": "Túto adresu aplikácia nevie použiť. Zadajte adresu inštancie, napríklad llm.example.org.",
+    "server_answered": "Server odpovedal %1$s.",
+    "timed_out": "Inštancia neodpovedala včas.",
+    "not_trusted": "Tento telefón nedôveruje certifikátu inštancie: nainštalujte certifikát jej certifikačnej autority medzi používateľské certifikáty Androidu (Nastavenia, Zabezpečenie, Šifrovanie a poverenia, Inštalovať certifikát).",
+    "signed_out": "%1$s tento telefón odhlásila. Prihláste sa znova a pokračujte: vaše chaty aj tunajšie nastavenia zostávajú.",
+    "signed_out_again": "Prihlásiť sa znova",
+    "signed_out_use": "Použiť %1$s",
+    "signed_out_remove": "Odstrániť túto inštanciu"
   }
 }

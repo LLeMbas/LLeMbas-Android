@@ -14,6 +14,17 @@
     <string name="signin_expired">The code expired before it was approved. Try again.</string>
     <string name="signin_too_old">This instance runs an older LLeMbas. This app needs LLeMbas 2.0 or newer.</string>
     <string name="signin_too_new">This instance speaks a newer app API than this app. Update the app.</string>
+    <string name="signin_not_lembas">There is no LLeMbas instance at that address.</string>
+    <string name="signin_failed">The sign-in could not be completed (%1$s). Try again.</string>
+    <string name="address_needs_https">This app needs an https:// address: plain http is not supported.</string>
+    <string name="address_unreadable">That is not an address this app can use. Type the instance\'s address, like llm.example.org.</string>
+    <string name="server_answered">The server answered %1$s.</string>
+    <string name="timed_out">The instance did not answer in time.</string>
+    <string name="not_trusted">This phone does not trust the instance\'s certificate: install its CA certificate among Android\'s user certificates (Settings, Security, Encryption &amp; credentials, Install a certificate).</string>
+    <string name="signed_out">%1$s signed this phone out. Sign in again to go on: your chats and what you set up here are kept.</string>
+    <string name="signed_out_again">Sign in again</string>
+    <string name="signed_out_use">Use %1$s</string>
+    <string name="signed_out_remove">Remove this instance</string>
     <string name="new_chat">New chat</string>
     <string name="empty_chats">No chats yet. Not all those who wander are lost — start one.</string>
     <string name="new_agent_chat">New agent chat</string>

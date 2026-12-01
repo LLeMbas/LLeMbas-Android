@@ -13,6 +13,17 @@
     <string name="signin_expired">Le code a expiré avant d\'être approuvé. Réessayez.</string>
     <string name="signin_too_old">Cette instance utilise une version plus ancienne de LLeMbas. Cette application nécessite LLeMbas 2.0 ou plus récent.</string>
     <string name="signin_too_new">Cette instance utilise une API d\'application plus récente que cette application. Mettez à jour l\'application.</string>
+    <string name="signin_not_lembas">Il n\'y a pas d\'instance LLeMbas à cette adresse.</string>
+    <string name="signin_failed">La connexion n\'a pas pu aboutir (%1$s). Réessayez.</string>
+    <string name="address_needs_https">Cette application a besoin d\'une adresse https:// : le simple http n\'est pas pris en charge.</string>
+    <string name="address_unreadable">L\'application ne peut pas utiliser cette adresse. Saisissez l\'adresse de l\'instance, par exemple llm.example.org.</string>
+    <string name="server_answered">Le serveur a répondu %1$s.</string>
+    <string name="timed_out">L\'instance n\'a pas répondu à temps.</string>
+    <string name="not_trusted">Ce téléphone ne fait pas confiance au certificat de l\'instance : installez le certificat de son autorité de certification parmi les certificats utilisateur d\'Android (Paramètres, Sécurité, Chiffrement et identifiants, Installer un certificat).</string>
+    <string name="signed_out">%1$s a déconnecté ce téléphone. Reconnectez-vous pour continuer : vos discussions et vos réglages ici sont conservés.</string>
+    <string name="signed_out_again">Se reconnecter</string>
+    <string name="signed_out_use">Utiliser %1$s</string>
+    <string name="signed_out_remove">Retirer cette instance</string>
     <string name="new_chat">Nouvelle conversation</string>
     <string name="empty_chats">Pas encore de conversation. Tous ceux qui errent ne sont pas perdus — commencez-en une.</string>
     <string name="new_agent_chat">Nouvelle conversation d\'agent</string>

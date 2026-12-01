@@ -13,6 +13,7 @@ import android.os.Bundle
 import androidx.core.content.ContextCompat
 import eu.llembas.android.api.EventsHub
 import eu.llembas.android.api.Frame
+import eu.llembas.android.api.RefusedTokens
 import eu.llembas.android.api.StreamClient
 import eu.llembas.android.auth.InstanceStore
 import eu.llembas.android.wake.AppVisibility
@@ -20,14 +21,17 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.launch
 
 /** The process: one store of instances, and the notification channels, made once. */
 class LembasApp : Application() {
     lateinit var instances: InstanceStore
         private set
 
+    private val background = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
     /** The one connection to the person's events route, shared by all that watch it. */
-    val events = EventsHub(CoroutineScope(SupervisorJob() + Dispatchers.Default))
+    val events = EventsHub(background)
 
     /**
      * The events route of the instance in use, as its frames; null when not signed in. Whoever
@@ -35,10 +39,13 @@ class LembasApp : Application() {
      * a scope that outlives the screen: the connection is open for as long as anybody listens.
      */
     suspend fun eventFrames(): Flow<Frame>? {
-        val instance = instances.current() ?: return null
+        // An instance that signed this phone out is asked nothing more: its route is not opened.
+        val instance = instances.current()?.takeUnless { it.signedOut } ?: return null
         val api = instances.clientFor(instance)
         // Every opening of the route waits at the gate: it is not opened, or opened again, behind a lock.
-        return events.frames(instance.id) { StreamClient(api).watch(turn = { gate.pass() }) { api.events() } }
+        // The line is the token's, not only the instance's: after a sign-in again the route is
+        // opened with the new token, never taken up with the one the instance refused.
+        return events.frames(eventsKey(instance.id, instance.sealedToken)) { StreamClient(api).watch(turn = { gate.pass() }) { api.events() } }
     }
 
     /** Whether a new request with the account's files may start: the app in front, the phone unlocked. */
@@ -47,6 +54,10 @@ class LembasApp : Application() {
     override fun onCreate() {
         super.onCreate()
         instances = InstanceStore(this)
+        // A token the instance refuses (a 401 of its own, on any request: a call, a stream, a
+        // download) signs out the instance that token belongs to -- that one only, and nothing
+        // else is forgotten. Its screens then offer the sign-in (MainActivity).
+        RefusedTokens.heard = { token -> background.launch { runCatching { instances.refused(token) } } }
         // Copies of the account's files left by a process that was killed. A viewer's own are
         // nobody's now; one another app was handed may still be read there (a mail being
         // written), so those go by their age only.
@@ -126,3 +137,6 @@ class LembasApp : Application() {
 }
 
 val android.content.Context.lembas: LembasApp get() = applicationContext as LembasApp
+
+/** What names one connection to an instance's events route: the instance and the token it is followed with. */
+fun eventsKey(instanceId: String, sealedToken: String): String = instanceId + "#" + sealedToken.hashCode()

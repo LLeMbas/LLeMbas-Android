@@ -19,11 +19,13 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -47,17 +49,22 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import eu.llembas.android.R
+import eu.llembas.android.api.Address
+import eu.llembas.android.api.ApiException
 import eu.llembas.android.api.Doorstep
 import eu.llembas.android.api.ServerFit
+import eu.llembas.android.api.address
 import eu.llembas.android.api.fit
-import eu.llembas.android.api.normaliseBase
+import eu.llembas.android.auth.Instance
 import eu.llembas.android.lembas
 import eu.llembas.android.ui.explain
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import java.io.IOException
 
 /** Where the sign-in is. The token arrives once, by device code, as `lembas login` gets it. */
 sealed interface SignInState {
@@ -68,11 +75,33 @@ sealed interface SignInState {
     data object Done : SignInState
 }
 
-/** The sentence for a server this app will not work with, or null when it fits. */
+/**
+ * The sentence for a server this app will not work with, or null when it fits. Each reason has
+ * its own, and each says which side is the old one: another service is not "an older LLeMbas".
+ */
 fun refusal(fit: ServerFit): Int? = when (fit) {
     ServerFit.FITS -> null
-    ServerFit.NOT_LEMBAS, ServerFit.TOO_OLD -> R.string.signin_too_old
+    ServerFit.NOT_LEMBAS -> R.string.signin_not_lembas
+    ServerFit.TOO_OLD -> R.string.signin_too_old
     ServerFit.TOO_NEW -> R.string.signin_too_new
+}
+
+/** The sentence for an address that cannot be used as it was typed, or null for one that can (or for none yet). */
+fun refusal(read: Address): Int? = when (read) {
+    is Address.Base, Address.Empty -> null
+    Address.NeedsHttps -> R.string.address_needs_https
+    Address.NotHttp, Address.Unreadable -> R.string.address_unreadable
+}
+
+/**
+ * The sentence a poll's `error` ends the sign-in with, or null while it goes on (still waiting,
+ * or asked to wait longer). Each end by its real reason: only an expired code is "expired".
+ */
+fun pollEnd(error: String?): Int? = when (error) {
+    "authorization_pending", "slow_down" -> null
+    "access_denied" -> R.string.signin_denied
+    "expired_token" -> R.string.signin_expired
+    else -> R.string.signin_failed
 }
 
 class SignInViewModel(app: Application) : AndroidViewModel(app) {
@@ -81,12 +110,21 @@ class SignInViewModel(app: Application) : AndroidViewModel(app) {
     private var polling: Job? = null
 
     fun start(typed: String) {
+        // The address is read before anything is asked: what is wrong with it is said at this step.
+        val read = address(typed)
+        val base = (read as? Address.Base)?.url
+        if (base == null) {
+            refusal(read)?.let { said ->
+                polling?.cancel()
+                _state.value = SignInState.Failed(getApplication<Application>().getString(said))
+            }
+            return
+        }
         polling?.cancel()
         polling = viewModelScope.launch {
             _state.value = SignInState.Finding
             val doorstep = Doorstep()
             try {
-                val base = normaliseBase(typed)
                 val found = doorstep.discover(base)
                 refusal(fit(found))?.let { said ->
                     _state.value = SignInState.Failed(getApplication<Application>().getString(said))
@@ -97,9 +135,28 @@ class SignInViewModel(app: Application) : AndroidViewModel(app) {
                 _state.value = SignInState.Code(code.userCode, code.verificationUriComplete.ifEmpty { code.verificationUri })
                 var interval = code.interval.coerceAtLeast(2) * 1000L
                 val until = System.currentTimeMillis() + code.expiresIn * 1000L
+                // What last went wrong with a poll, if the code runs out with nothing better to say.
+                var trouble: Exception? = null
                 while (System.currentTimeMillis() < until) {
                     delay(interval)
-                    val answer = doorstep.deviceToken(found.login.device.token, code.deviceCode)
+                    val answer = try {
+                        doorstep.deviceToken(found.login.device.token, code.deviceCode).also { trouble = null }
+                    } catch (e: ApiException) {
+                        // "Too many requests" is asked again, later; a server in trouble (5xx) may
+                        // be back before the code runs out. Any other answer ends the sign-in.
+                        if (e.status == 429) {
+                            interval = maxOf(interval + 5000L, (e.retryAfter ?: 0L) * 1000L)
+                        } else if (e.status < 500) {
+                            throw e
+                        }
+                        trouble = e
+                        continue
+                    } catch (e: IOException) {
+                        // The phone was away for a moment (the browser came to the front, the
+                        // network changed): the approval may still come, so the next poll asks.
+                        trouble = e
+                        continue
+                    }
                     when {
                         answer.accessToken != null -> {
                             val account = answer.account
@@ -115,20 +172,19 @@ class SignInViewModel(app: Application) : AndroidViewModel(app) {
 
                         answer.error == "slow_down" -> interval += 5000L
 
-                        answer.error == "authorization_pending" -> Unit
-
-                        answer.error == "access_denied" -> {
-                            _state.value = SignInState.Failed(getApplication<Application>().getString(R.string.signin_denied))
-                            return@launch
-                        }
-
-                        else -> {
-                            _state.value = SignInState.Failed(getApplication<Application>().getString(R.string.signin_expired))
+                        else -> pollEnd(answer.error)?.let { said ->
+                            _state.value = SignInState.Failed(getApplication<Application>().getString(said, answer.error.orEmpty()))
                             return@launch
                         }
                     }
                 }
-                _state.value = SignInState.Failed(getApplication<Application>().getString(R.string.signin_expired))
+                val last = trouble
+                _state.value = SignInState.Failed(
+                    if (last != null) getApplication<Application>().explain(last) else getApplication<Application>().getString(R.string.signin_expired),
+                )
+            } catch (e: CancellationException) {
+                // Given up (Cancel, or a new start): not a failure, and nothing to say.
+                throw e
             } catch (e: Exception) {
                 _state.value = SignInState.Failed(getApplication<Application>().explain(e))
             }
@@ -139,12 +195,18 @@ class SignInViewModel(app: Application) : AndroidViewModel(app) {
         polling?.cancel()
         _state.value = SignInState.Address
     }
+
+    /** A sign-in that was finished the last time this page was up starts from the address again. */
+    fun fresh() {
+        if (_state.value == SignInState.Done) _state.value = SignInState.Address
+    }
 }
 
 @Composable
 fun SignInScreen(onDone: () -> Unit = {}, onCancel: (() -> Unit)? = null, model: SignInViewModel = viewModel()) {
     val state by model.state.collectAsStateWithLifecycle()
     LaunchedEffect(state) { if (state == SignInState.Done) onDone() }
+    LaunchedEffect(Unit) { model.fresh() }
     var address by rememberSaveable { mutableStateOf("") }
     val context = LocalContext.current
     val knownBases by context.lembas.instances.instances.collectAsState(initial = emptyList())
@@ -200,14 +262,71 @@ fun SignInScreen(onDone: () -> Unit = {}, onCancel: (() -> Unit)? = null, model:
 
             SignInState.Finding, SignInState.Done -> CircularProgressIndicator()
 
-            is SignInState.Code -> {
-                Text(stringResource(R.string.signin_code_intro), modifier = Modifier.widthIn(max = 420.dp))
-                Text(s.userCode, fontFamily = FontFamily.Monospace, fontSize = 32.sp, style = MaterialTheme.typography.headlineLarge)
-                Button(onClick = { CustomTabsIntent.Builder().build().launchUrl(context, Uri.parse(s.verify)) }) {
-                    Text(stringResource(R.string.signin_open_browser))
+            is SignInState.Code -> CodeStep(s, onCancel = { model.reset() })
+        }
+    }
+}
+
+/** The code to approve in the browser, and the way there. Laid out by the column it is put in. */
+@Composable
+private fun CodeStep(code: SignInState.Code, onCancel: () -> Unit) {
+    val context = LocalContext.current
+    Text(stringResource(R.string.signin_code_intro), modifier = Modifier.widthIn(max = 420.dp))
+    Text(code.userCode, fontFamily = FontFamily.Monospace, fontSize = 32.sp, style = MaterialTheme.typography.headlineLarge)
+    Button(onClick = { CustomTabsIntent.Builder().build().launchUrl(context, Uri.parse(code.verify)) }) {
+        Text(stringResource(R.string.signin_open_browser))
+    }
+    CircularProgressIndicator()
+    OutlinedButton(onClick = onCancel) { Text(stringResource(R.string.cancel)) }
+}
+
+/**
+ * The instance signed this phone out (it refused the token: revoked there, or expired). Shown
+ * over the instance's pages, which stay as they were underneath -- what was being written is
+ * still there after the sign-in. One step back in: the address is known, so "Sign in again"
+ * goes straight to the code. The other instances stay a tap away, and this one can be removed.
+ */
+@Composable
+fun SignedOutScreen(
+    instance: Instance,
+    others: List<Instance>,
+    onUse: (Instance) -> Unit,
+    onRemove: () -> Unit,
+    model: SignInViewModel = viewModel(key = "signed-out:" + instance.id),
+) {
+    val state by model.state.collectAsStateWithLifecycle()
+    LaunchedEffect(Unit) { model.fresh() }
+    Surface(modifier = Modifier.fillMaxSize()) {
+        Column(
+            // It scrolls: several other instances, large type or a small screen must not push a button out of reach.
+            modifier = Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(24.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineMedium)
+            Text(
+                stringResource(R.string.signed_out, instance.name.ifBlank { instance.base }),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.widthIn(max = 420.dp),
+            )
+            when (val s = state) {
+                SignInState.Address, is SignInState.Failed -> {
+                    if (s is SignInState.Failed) {
+                        Text(s.message, color = MaterialTheme.colorScheme.error, modifier = Modifier.widthIn(max = 420.dp))
+                    }
+                    Button(onClick = { model.start(instance.base) }) { Text(stringResource(R.string.signed_out_again)) }
+                    others.forEach { other ->
+                        OutlinedButton(onClick = { onUse(other) }) {
+                            Text(stringResource(R.string.signed_out_use, other.name.ifBlank { other.base }))
+                        }
+                    }
+                    TextButton(onClick = onRemove) { Text(stringResource(R.string.signed_out_remove)) }
                 }
-                CircularProgressIndicator()
-                OutlinedButton(onClick = { model.reset() }) { Text(stringResource(R.string.cancel)) }
+
+                SignInState.Finding, SignInState.Done -> CircularProgressIndicator()
+
+                is SignInState.Code -> CodeStep(s, onCancel = { model.reset() })
             }
         }
     }

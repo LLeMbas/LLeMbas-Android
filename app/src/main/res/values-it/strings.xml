@@ -13,6 +13,17 @@
     <string name="signin_expired">Il codice è scaduto prima di essere approvato. Riprova.</string>
     <string name="signin_too_old">Questa istanza usa una versione precedente di LLeMbas. Questa app richiede LLeMbas 2.0 o successivo.</string>
     <string name="signin_too_new">Questa istanza usa un\'API per l\'app più recente di questa app. Aggiorna l\'app.</string>
+    <string name="signin_not_lembas">Non c\'è nessuna istanza LLeMbas a quell\'indirizzo.</string>
+    <string name="signin_failed">Non è stato possibile completare l\'accesso (%1$s). Riprova.</string>
+    <string name="address_needs_https">Questa app richiede un indirizzo https://: il semplice http non è supportato.</string>
+    <string name="address_unreadable">L\'app non può usare questo indirizzo. Scrivi l\'indirizzo dell\'istanza, ad esempio llm.example.org.</string>
+    <string name="server_answered">Il server ha risposto %1$s.</string>
+    <string name="timed_out">L\'istanza non ha risposto in tempo.</string>
+    <string name="not_trusted">Questo telefono non considera attendibile il certificato dell\'istanza: installa il certificato della sua autorità di certificazione tra i certificati utente di Android (Impostazioni, Sicurezza, Crittografia e credenziali, Installa un certificato).</string>
+    <string name="signed_out">%1$s ha disconnesso questo telefono. Accedi di nuovo per continuare: le tue chat e le impostazioni fatte qui restano.</string>
+    <string name="signed_out_again">Accedi di nuovo</string>
+    <string name="signed_out_use">Usa %1$s</string>
+    <string name="signed_out_remove">Rimuovi questa istanza</string>
     <string name="new_chat">Nuova chat</string>
     <string name="empty_chats">Ancora nessuna chat. Non tutti quelli che vagano sono perduti — iniziane una.</string>
     <string name="new_agent_chat">Nuova chat agente</string>

@@ -13,6 +13,17 @@
     <string name="signin_expired">Kod wygasł, zanim został zatwierdzony. Spróbuj ponownie.</string>
     <string name="signin_too_old">Ta instancja działa na starszym LLeMbas. Ta aplikacja wymaga LLeMbas 2.0 lub nowszego.</string>
     <string name="signin_too_new">Ta instancja używa nowszego API aplikacji niż ta aplikacja. Zaktualizuj aplikację.</string>
+    <string name="signin_not_lembas">Pod tym adresem nie ma instancji LLeMbas.</string>
+    <string name="signin_failed">Nie udało się dokończyć logowania (%1$s). Spróbuj ponownie.</string>
+    <string name="address_needs_https">Ta aplikacja wymaga adresu https://: zwykłe http nie jest obsługiwane.</string>
+    <string name="address_unreadable">Aplikacja nie może użyć tego adresu. Wpisz adres instancji, na przykład llm.example.org.</string>
+    <string name="server_answered">Serwer odpowiedział: %1$s.</string>
+    <string name="timed_out">Instancja nie odpowiedziała na czas.</string>
+    <string name="not_trusted">Ten telefon nie ufa certyfikatowi instancji: zainstaluj certyfikat jej urzędu certyfikacji wśród certyfikatów użytkownika Androida (Ustawienia, Bezpieczeństwo, Szyfrowanie i dane logowania, Zainstaluj certyfikat).</string>
+    <string name="signed_out">%1$s wylogowała ten telefon. Zaloguj się ponownie, aby kontynuować: Twoje czaty i tutejsze ustawienia zostają.</string>
+    <string name="signed_out_again">Zaloguj się ponownie</string>
+    <string name="signed_out_use">Użyj %1$s</string>
+    <string name="signed_out_remove">Usuń tę instancję</string>
     <string name="new_chat">Nowy czat</string>
     <string name="empty_chats">Nie ma jeszcze czatów. Nie każdy, kto błądzi, jest zgubiony — zacznij jeden.</string>
     <string name="new_agent_chat">Nowy czat agenta</string>

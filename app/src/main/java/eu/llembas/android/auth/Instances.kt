@@ -21,9 +21,14 @@ import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
-/** One instance this phone is signed in to. The token is stored encrypted, never in the clear. */
+/**
+ * One instance this phone is signed in to. The token is stored encrypted, never in the clear.
+ * [signedOut]: the instance refused that token (it was revoked there, or it expired). The entry
+ * stays -- with its place in the list and every choice kept for it -- until the person signs in
+ * again, which replaces the token, or removes it; meanwhile nothing more is asked with it.
+ */
 @Serializable
-data class Instance(val id: String, val base: String, val name: String, val email: String, val sealedToken: String)
+data class Instance(val id: String, val base: String, val name: String, val email: String, val sealedToken: String, val signedOut: Boolean = false)
 
 /**
  * The token's lock: an AES key that lives in the Android Keystore and never leaves it. A copy
@@ -94,6 +99,17 @@ object InstanceLogic {
         val next = instances.filter { it.id != added.id } + added
         val keptDefault = next.firstOrNull { it.id == currentDefault }?.id ?: added.id
         return Triple(next, added.id, keptDefault)
+    }
+
+    /**
+     * The list after the instance refused a token: every entry whose token [refused] says it was is
+     * marked signed out, and nothing else changes -- not which instance is in use, not the default,
+     * not another instance. Null when no entry changes (the token is nobody's any more, or its
+     * entry is marked already), so that nothing is written.
+     */
+    fun afterRefusal(instances: List<Instance>, refused: (Instance) -> Boolean): List<Instance>? {
+        if (instances.none { !it.signedOut && refused(it) }) return null
+        return instances.map { if (!it.signedOut && refused(it)) it.copy(signedOut = true) else it }
     }
 
     /** Removing [removedId] promotes the surviving default (or first) for active, and the
@@ -216,9 +232,10 @@ class InstanceStore(private val context: Context) {
 
     suspend fun default(): Instance? = defaultInstance.first()
 
-    suspend fun client(): ApiClient? = current()?.let { clientFor(it) }
+    /** A client for the instance in use; none when there is no instance, or it signed this phone out. */
+    suspend fun client(): ApiClient? = current()?.takeUnless { it.signedOut }?.let { clientFor(it) }
 
-    suspend fun defaultClient(): ApiClient? = default()?.let { clientFor(it) }
+    suspend fun defaultClient(): ApiClient? = default()?.takeUnless { it.signedOut }?.let { clientFor(it) }
 
     fun clientFor(instance: Instance): ApiClient = ApiClient(instance.base, TokenCipher.open(instance.sealedToken))
 
@@ -238,6 +255,20 @@ class InstanceStore(private val context: Context) {
             prefs[DEFAULT] = defaultId
         }
         return instance
+    }
+
+    /**
+     * The instance refused [token] (a 401 of its own): the entry that holds it is marked signed
+     * out. Asked by the token, never by "the one in use": the answer may be to a request of
+     * another instance, or to one sent before the person switched or signed in again -- a token
+     * that is no entry's any more marks nothing.
+     */
+    suspend fun refused(token: String) {
+        context.store.edit { prefs ->
+            val all = prefs[INSTANCES]?.let { runCatching { LembasJson.decodeFromString(listSerializer, it) }.getOrNull() } ?: emptyList()
+            val next = InstanceLogic.afterRefusal(all) { runCatching { TokenCipher.open(it.sealedToken) }.getOrNull() == token }
+            if (next != null) prefs[INSTANCES] = LembasJson.encodeToString(listSerializer, next)
+        }
     }
 
     suspend fun use(id: String) {

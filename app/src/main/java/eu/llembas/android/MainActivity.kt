@@ -18,6 +18,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -25,6 +26,8 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
@@ -62,6 +65,7 @@ import eu.llembas.android.ui.scheduled.SchedulingModelsScreen
 import eu.llembas.android.ui.settings.McpScreen
 import eu.llembas.android.ui.settings.SettingsScreen
 import eu.llembas.android.ui.signin.SignInScreen
+import eu.llembas.android.ui.signin.SignedOutScreen
 import eu.llembas.android.ui.theme.LembasTheme
 import eu.llembas.android.update.ReleaseCheck
 import eu.llembas.android.wake.WakeBootReceiver
@@ -176,7 +180,45 @@ class MainActivity : ComponentActivity() {
         when {
             loaded == null -> Box(Modifier.fillMaxSize())
             instance == null -> SignInScreen()
-            else -> key(instance.id) { Home(instance, open, opened) }
+            else -> key(instance.id) { Signed(instance, open, opened) }
+        }
+    }
+
+    /**
+     * The instance in use: its pages, and over them the way back in when the instance signed
+     * this phone out (it refused the token). The pages stay underneath as they were -- a message
+     * half written is there again after the sign-in -- and ask the instance nothing meanwhile
+     * (no client is handed out for a signed-out instance). An instance that was signed out
+     * before its pages were ever up has none to keep: they are made after the sign-in.
+     */
+    @Composable
+    private fun Signed(instance: Instance, open: Opening?, opened: () -> Unit) {
+        val scope = rememberCoroutineScope()
+        var up by rememberSaveable { mutableStateOf(false) }
+        if (!instance.signedOut && !up) SideEffect { up = true }
+        Box(Modifier.fillMaxSize()) {
+            if (up || !instance.signedOut) Home(instance, open, opened)
+            if (instance.signedOut) {
+                val all by lembas.instances.instances.collectAsState(initial = emptyList())
+                SignedOutScreen(
+                    instance = instance,
+                    others = all.filter { it.id != instance.id },
+                    onUse = { other ->
+                        scope.launch {
+                            lembas.instances.use(other.id)
+                            FileCache.clear(this@MainActivity)
+                        }
+                    },
+                    onRemove = {
+                        scope.launch {
+                            Push.disable(this@MainActivity, instance)
+                            lembas.instances.remove(instance.id)
+                            // The copies of the account's files this phone held go with it.
+                            FileCache.clear(this@MainActivity)
+                        }
+                    },
+                )
+            }
         }
     }
 

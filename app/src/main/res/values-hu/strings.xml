@@ -13,6 +13,17 @@
     <string name="signin_expired">A kód lejárt, mielőtt jóváhagyták volna. Próbálja újra.</string>
     <string name="signin_too_old">Ezen a példányon régebbi LLeMbas fut. Ehhez az alkalmazáshoz LLeMbas 2.0 vagy újabb kell.</string>
     <string name="signin_too_new">Ez a példány újabb alkalmazás-API-t használ, mint ez az alkalmazás. Frissítse az alkalmazást.</string>
+    <string name="signin_not_lembas">Ezen a címen nincs LLeMbas példány.</string>
+    <string name="signin_failed">A bejelentkezést nem sikerült befejezni (%1$s). Próbálja újra.</string>
+    <string name="address_needs_https">Ehhez az alkalmazáshoz https:// cím kell: a sima http nem támogatott.</string>
+    <string name="address_unreadable">Ezt a címet az alkalmazás nem tudja használni. Írja be a példány címét, például llm.example.org.</string>
+    <string name="server_answered">A kiszolgáló válasza: %1$s.</string>
+    <string name="timed_out">A példány nem válaszolt időben.</string>
+    <string name="not_trusted">Ez a telefon nem bízik a példány tanúsítványában: telepítse a hitelesítésszolgáltatója tanúsítványát az Android felhasználói tanúsítványai közé (Beállítások, Biztonság, Titkosítás és hitelesítési adatok, Tanúsítvány telepítése).</string>
+    <string name="signed_out">%1$s kijelentkeztette ezt a telefont. A folytatáshoz jelentkezzen be újra: a csevegései és az itteni beállításai megmaradnak.</string>
+    <string name="signed_out_again">Bejelentkezés újra</string>
+    <string name="signed_out_use">%1$s használata</string>
+    <string name="signed_out_remove">Példány eltávolítása</string>
     <string name="new_chat">Új csevegés</string>
     <string name="empty_chats">Még nincs csevegés. Nem mindenki van elveszve, aki bolyong — kezdjen el egyet.</string>
     <string name="new_agent_chat">Új ügynök-csevegés</string>

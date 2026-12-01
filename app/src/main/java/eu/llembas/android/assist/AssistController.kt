@@ -243,7 +243,9 @@ class AssistController(
         val own = prefs.forInstance(instance?.id)
         _state.update {
             it.copy(
-                signedIn = instance != null,
+                // An instance that signed this phone out is "not signed in" here: the sheet says
+                // to sign in in the app, and asks that instance nothing.
+                signedIn = instance != null && !instance.signedOut,
                 instanceName = instance?.name?.ifBlank { instance.base }.orEmpty(),
                 voiceReply = prefs.readAloudSpoken,
                 canReadNotifications = prefs.notificationSummaries && NotificationAccess.granted(context),
@@ -260,7 +262,7 @@ class AssistController(
     private suspend fun loadRemote() {
         val store = context.lembas.instances
         val prefs = store.prefs.first()
-        val instance = store.default() ?: return
+        val instance = store.default()?.takeUnless { it.signedOut } ?: return
         targetId = instance.id
         val api = store.clientFor(instance)
         val own = prefs.forInstance(instance.id)
@@ -622,7 +624,7 @@ class AssistController(
             _state.update { it.copy(conversation = talking) }
             try {
                 val store = context.lembas.instances
-                val instance = store.default() ?: throw ApiException(401, "Not signed in.")
+                val instance = store.default()?.takeUnless { it.signedOut } ?: throw ApiException(401, context.getString(R.string.assist_signed_out))
                 targetId = instance.id
                 val api = store.clientFor(instance)
                 val prefs = store.prefs.first()

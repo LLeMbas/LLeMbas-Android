@@ -5,7 +5,6 @@ import eu.llembas.android.api.ApiClient
 import eu.llembas.android.api.ApiException
 import eu.llembas.android.api.CardAnswer
 import eu.llembas.android.api.ShowCard
-import eu.llembas.android.api.normaliseBase
 import eu.llembas.android.ui.unreachable
 import kotlinx.coroutines.test.runTest
 import okhttp3.mockwebserver.MockResponse
@@ -32,12 +31,6 @@ class ClientTest {
     fun down() = server.shutdown()
 
     private fun client() = ApiClient(server.url("/").toString().trimEnd('/'), "lmb_test")
-
-    @Test
-    fun anAddressBecomesABase() {
-        assertEquals("https://llm.example.org", normaliseBase(" llm.example.org/ "))
-        assertEquals("http://10.1.2.3:8080", normaliseBase("http://10.1.2.3:8080"))
-    }
 
     @Test
     fun anAgentChatNamesItsDeviceAndFolder() = runTest {

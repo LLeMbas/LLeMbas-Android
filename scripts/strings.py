@@ -25,6 +25,19 @@ STRINGS: dict[str, str] = {
     "signin_expired": "The code expired before it was approved. Try again.",
     "signin_too_old": "This instance runs an older LLeMbas. This app needs LLeMbas 2.0 or newer.",
     "signin_too_new": "This instance speaks a newer app API than this app. Update the app.",
+    # What went wrong on the way to an instance, one sentence for each kind, and the way back in
+    # when an instance signed this phone out.
+    "signin_not_lembas": "There is no LLeMbas instance at that address.",
+    "signin_failed": "The sign-in could not be completed (%1$s). Try again.",
+    "address_needs_https": "This app needs an https:// address: plain http is not supported.",
+    "address_unreadable": "That is not an address this app can use. Type the instance's address, like llm.example.org.",
+    "server_answered": "The server answered %1$s.",
+    "timed_out": "The instance did not answer in time.",
+    "not_trusted": "This phone does not trust the instance's certificate: install its CA certificate among Android's user certificates (Settings, Security, Encryption & credentials, Install a certificate).",
+    "signed_out": "%1$s signed this phone out. Sign in again to go on: your chats and what you set up here are kept.",
+    "signed_out_again": "Sign in again",
+    "signed_out_use": "Use %1$s",
+    "signed_out_remove": "Remove this instance",
     # Chats
     "new_chat": "New chat",
     "empty_chats": "No chats yet. Not all those who wander are lost — start one.",

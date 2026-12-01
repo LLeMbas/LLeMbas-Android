@@ -33,8 +33,14 @@ import kotlin.coroutines.resumeWithException
 /** Where a new agent chat runs: a linked device ([LinkedDevice.id]) and a folder on it. */
 data class AgentTarget(val device: String, val directory: String = "")
 
-/** A refusal from the server, in its own words (`{"detail": "…"}`). */
-class ApiException(val status: Int, message: String) : IOException(message)
+/**
+ * A refusal from the server, in its own words (`{"detail": "…"}`). [retryAfter] is the seconds a
+ * 429 asked the caller to wait (`Retry-After`), where it said so.
+ */
+class ApiException(val status: Int, message: String, val retryAfter: Long? = null) : IOException(message)
+
+/** An address that answered, and is no LLeMbas instance: no discovery document, or another service's. */
+class NotLembas : IOException("Not a LLeMbas instance.")
 
 private val JSON = "application/json; charset=utf-8".toMediaType()
 
@@ -44,6 +50,8 @@ val SharedHttp: OkHttpClient by lazy {
         .connectTimeout(15, TimeUnit.SECONDS)
         .readTimeout(60, TimeUnit.SECONDS)
         .writeTimeout(120, TimeUnit.SECONDS)
+        // Every request says which app asks, and a token the instance refuses is heard once, here.
+        .addInterceptor(Identity())
         .build()
 }
 
@@ -60,27 +68,26 @@ suspend fun Call.await(): Response = suspendCancellableCoroutine { cont ->
     cont.invokeOnCancellation { runCatching { cancel() } }
 }
 
-/** The address a person typed, as the instance's base URL: https assumed, no trailing slash. */
-fun normaliseBase(typed: String): String {
-    var text = typed.trim().trimEnd('/')
-    if (!text.startsWith("http://") && !text.startsWith("https://")) text = "https://$text"
-    return text.toHttpUrl().toString().trimEnd('/')
-}
-
 /** The calls that need no token: finding the instance and signing in. */
 class Doorstep(private val http: OkHttpClient = SharedHttp) {
     suspend fun discover(base: String): Discovery {
         val response = http.newCall(Request.Builder().url("$base/.well-known/lembas.json").build()).await()
         return response.use {
-            if (!it.isSuccessful) throw ApiException(it.code, "Not a LLeMbas instance (${it.code}).")
-            LembasJson.decodeFromString(Discovery.serializer(), it.body!!.string())
+            // No such document: something else lives at the address. Any other refusal -- a proxy
+            // whose server is down (502), a server that is starting -- is the server's answer,
+            // said with its number: it may well be a LLeMbas instance.
+            if (it.code == 404) throw NotLembas()
+            if (!it.isSuccessful) throw ApiException(it.code, "")
+            val text = it.body?.string().orEmpty()
+            // A page, or another program's JSON, is not the document either.
+            runCatching { LembasJson.decodeFromString(Discovery.serializer(), text) }.getOrNull() ?: throw NotLembas()
         }
     }
 
     suspend fun deviceCode(url: String, deviceName: String, model: String): DeviceCode {
         val body = buildJsonObject {
             put("scope", "app models")
-            put("client_id", "lembas-android")
+            put("client_id", USER_AGENT)
             put("device_name", deviceName)
             put("device_host", model)
             put("device_platform", "android")
@@ -92,14 +99,23 @@ class Doorstep(private val http: OkHttpClient = SharedHttp) {
         }
     }
 
-    /** One poll. A pending login is a 400 with `authorization_pending` -- not a failure. */
+    /**
+     * One poll. A pending login is a 400 with `authorization_pending` -- not a failure. An answer
+     * that is no such document (a proxy's 502 page, a 429) is the server's refusal with its
+     * number, never "the code expired".
+     */
     suspend fun deviceToken(url: String, deviceCode: String): DeviceToken {
         val body = buildJsonObject {
             put("grant_type", "urn:ietf:params:oauth:grant-type:device_code")
             put("device_code", deviceCode)
         }
         val response = http.newCall(post(url, body)).await()
-        return response.use { LembasJson.decodeFromString(DeviceToken.serializer(), it.body!!.string()) }
+        return response.use {
+            val text = it.body?.string().orEmpty()
+            val said = runCatching { LembasJson.decodeFromString(DeviceToken.serializer(), text) }.getOrNull()
+            if (said != null && (said.accessToken != null || said.error != null)) return@use said
+            throw ApiException(it.code, refusal(text).orEmpty(), retryAfterSeconds(it.header("Retry-After")))
+        }
     }
 
     private fun post(url: String, body: JsonObject) = Request.Builder().url(url).post(body.toString().toRequestBody(JSON)).build()
@@ -116,13 +132,14 @@ internal fun detail(response: Response): String {
 }
 
 /**
- * The server's own sentence in a refusal's body: `detail` on `/api/v2`, and OpenAI's shape
- * (`error.message`) on `/v1`, where speech lives. Null when the body says neither.
+ * The server's own sentence in a refusal's body: `detail` on `/api/v2`, OpenAI's shape
+ * (`error.message`) on `/v1`, where speech lives, and the sign-in's (`error_description`, RFC
+ * 8628). Null when the body says none of them.
  */
 internal fun refusal(body: String): String? = runCatching {
     val said = LembasJson.parseToJsonElement(body) as JsonObject
     fun words(of: Any?): String? = (of as? JsonPrimitive)?.takeUnless { it is JsonNull }?.content?.ifBlank { null }
-    words(said["detail"]) ?: words((said["error"] as? JsonObject)?.get("message"))
+    words(said["detail"]) ?: words((said["error"] as? JsonObject)?.get("message")) ?: words(said["error_description"])
 }.getOrNull()
 
 /**

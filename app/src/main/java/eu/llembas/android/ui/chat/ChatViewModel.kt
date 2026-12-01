@@ -42,6 +42,7 @@ import eu.llembas.android.api.Whereabouts
 import eu.llembas.android.api.named
 import eu.llembas.android.api.serving
 import eu.llembas.android.api.whereabouts
+import eu.llembas.android.auth.Instance
 import eu.llembas.android.lembas
 import eu.llembas.android.ui.explain
 import eu.llembas.android.ui.files.noSuchRoute
@@ -370,8 +371,26 @@ class ChatViewModel(app: Application) :
     private var agentChat = false
     private var api: ApiClient? = null
 
-    private suspend fun api(): ApiClient = api ?: getApplication<Application>().lembas.instances.client()?.also { api = it }
-        ?: throw ApiException(401, "Not signed in.")
+    /** The instance this screen's chat is on, as it was when [api] was made: its id, and the token it was made with. */
+    private var apiOf: Instance? = null
+
+    /**
+     * The client for this screen's instance: the one in use when the screen first asked, and that
+     * one from then on. It is made again when the instance has another token (the person signed
+     * in again after the instance signed this phone out) -- the old one would be refused for
+     * ever -- and there is none while the instance is signed out, or once it was removed.
+     */
+    private suspend fun api(): ApiClient {
+        val store = getApplication<Application>().lembas.instances
+        val mine = apiOf?.id
+        val now = (if (mine == null) store.current() else store.instances.first().firstOrNull { it.id == mine })
+            ?.takeUnless { it.signedOut } ?: throw ApiException(401, getApplication<Application>().getString(R.string.assist_signed_out))
+        api?.takeIf { apiOf?.sealedToken == now.sealedToken }?.let { return it }
+        return store.clientFor(now).also {
+            api = it
+            apiOf = now
+        }
+    }
 
     private fun fail(e: Throwable) {
         // A follow that was replaced by a newer one is cancelled, not failed: nothing to say.

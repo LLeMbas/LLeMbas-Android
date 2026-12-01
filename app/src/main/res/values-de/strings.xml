@@ -13,6 +13,17 @@
     <string name="signin_expired">Der Code ist abgelaufen, bevor er bestätigt wurde. Versuchen Sie es erneut.</string>
     <string name="signin_too_old">Auf dieser Instanz läuft ein älteres LLeMbas. Diese App braucht LLeMbas 2.0 oder neuer.</string>
     <string name="signin_too_new">Diese Instanz spricht eine neuere App-API als diese App. Aktualisieren Sie die App.</string>
+    <string name="signin_not_lembas">Unter dieser Adresse gibt es keine LLeMbas-Instanz.</string>
+    <string name="signin_failed">Die Anmeldung konnte nicht abgeschlossen werden (%1$s). Versuchen Sie es erneut.</string>
+    <string name="address_needs_https">Diese App braucht eine https://-Adresse: einfaches http wird nicht unterstützt.</string>
+    <string name="address_unreadable">Diese Adresse kann die App nicht verwenden. Geben Sie die Adresse der Instanz ein, zum Beispiel llm.example.org.</string>
+    <string name="server_answered">Der Server hat mit %1$s geantwortet.</string>
+    <string name="timed_out">Die Instanz hat nicht rechtzeitig geantwortet.</string>
+    <string name="not_trusted">Dieses Telefon vertraut dem Zertifikat der Instanz nicht: Installieren Sie das Zertifikat ihrer Zertifizierungsstelle unter den Nutzerzertifikaten von Android (Einstellungen, Sicherheit, Verschlüsselung &amp; Anmeldedaten, Zertifikat installieren).</string>
+    <string name="signed_out">%1$s hat dieses Telefon abgemeldet. Melden Sie sich erneut an, um fortzufahren: Ihre Chats und Ihre Einstellungen hier bleiben erhalten.</string>
+    <string name="signed_out_again">Erneut anmelden</string>
+    <string name="signed_out_use">%1$s verwenden</string>
+    <string name="signed_out_remove">Diese Instanz entfernen</string>
     <string name="new_chat">Neuer Chat</string>
     <string name="empty_chats">Noch keine Chats. Nicht jeder, der wandert, ist verloren — fangen Sie einen an.</string>
     <string name="new_agent_chat">Neuer Agent-Chat</string>

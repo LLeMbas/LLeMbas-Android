@@ -13,6 +13,17 @@
     <string name="signin_expired">Kód vypršal skôr, než bol schválený. Skúste to znova.</string>
     <string name="signin_too_old">Táto inštancia beží na staršom LLeMbas. Táto aplikácia potrebuje LLeMbas 2.0 alebo novší.</string>
     <string name="signin_too_new">Táto inštancia používa novšie API pre aplikácie než táto aplikácia. Aktualizujte aplikáciu.</string>
+    <string name="signin_not_lembas">Na tejto adrese nie je žiadna inštancia LLeMbas.</string>
+    <string name="signin_failed">Prihlásenie sa nepodarilo dokončiť (%1$s). Skúste to znova.</string>
+    <string name="address_needs_https">Táto aplikácia potrebuje adresu https://: obyčajné http nie je podporované.</string>
+    <string name="address_unreadable">Túto adresu aplikácia nevie použiť. Zadajte adresu inštancie, napríklad llm.example.org.</string>
+    <string name="server_answered">Server odpovedal %1$s.</string>
+    <string name="timed_out">Inštancia neodpovedala včas.</string>
+    <string name="not_trusted">Tento telefón nedôveruje certifikátu inštancie: nainštalujte certifikát jej certifikačnej autority medzi používateľské certifikáty Androidu (Nastavenia, Zabezpečenie, Šifrovanie a poverenia, Inštalovať certifikát).</string>
+    <string name="signed_out">%1$s tento telefón odhlásila. Prihláste sa znova a pokračujte: vaše chaty aj tunajšie nastavenia zostávajú.</string>
+    <string name="signed_out_again">Prihlásiť sa znova</string>
+    <string name="signed_out_use">Použiť %1$s</string>
+    <string name="signed_out_remove">Odstrániť túto inštanciu</string>
     <string name="new_chat">Nová konverzácia</string>
     <string name="empty_chats">Zatiaľ žiadne konverzácie. Nie všetci, čo blúdia, sú stratení — začnite jednu.</string>
     <string name="new_agent_chat">Nová konverzácia s agentom</string>
