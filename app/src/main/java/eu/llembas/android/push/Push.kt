@@ -146,7 +146,8 @@ object Notifications {
      * server cut them (BigTextStyle opens them). On the lock screen only the public version: the
      * app's name and "A scheduled task has a result." (or failed) -- nothing from the account, so
      * the server's `public` (which names the task) is not used. A tap and Open go to the run;
-     * Run again starts it again, once the phone is unlocked; Pause is there when offered.
+     * Run again starts it again and Pause (there when offered) pauses the task, each only once
+     * the phone is unlocked.
      */
     private fun scheduled(context: Context, instance: String, payload: PushPayload) {
         val notice = ScheduledNotice.from(payload) ?: return
@@ -179,7 +180,8 @@ object Notifications {
         }
         if (notice.pause) {
             val pause = scheduleAction(context, instance, notice.scheduleId, notice.id, ScheduleActionReceiver.PAUSE)
-            builder.addAction(0, notice.label("pause", context.getString(R.string.schedule_pause)), pause)
+            // It acts on the account, as Run again does: only once the phone is unlocked.
+            builder.addAction(unlocked(notice.label("pause", context.getString(R.string.schedule_pause)), pause))
         }
         NotificationManagerCompat.from(context).notify(notice.id, builder.build())
     }

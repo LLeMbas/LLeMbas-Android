@@ -37,13 +37,22 @@ import java.util.UUID
  * handed over, nor when the screen that made it closes or the app starts again: the other app
  * may still be reading it (a mail being written). So it goes by its age alone, [SHARED_KEPT_MS]
  * after it was written -- looked at when the app starts, when a screen with transfers closes and
- * before a new copy is made -- and all of them go at sign-out and on a switch of instance. No
+ * before a new copy is made -- and all of them go at sign-out and on a switch of instance, with
+ * the photos taken for the composer ([CAMERA]). No
  * storage permission is involved: what the person keeps, they save through the system's own
  * "Save to" page.
  */
 object FileCache {
     private const val VIEWING = "viewing"
     private const val SHARED = "shared"
+
+    /**
+     * The folder a photo for the composer is taken into (`res/xml/file_paths.xml`). A photo is
+     * deleted once it is uploaded; one whose upload failed, or that was never attached, would
+     * otherwise stay for good -- so these go with the rest at sign-out and on a switch of
+     * instance, and by their age when the app starts.
+     */
+    const val CAMERA = "camera"
 
     /** How long a copy another app was handed is kept: an hour. */
     const val SHARED_KEPT_MS = 60 * 60 * 1000L
@@ -59,13 +68,15 @@ object FileCache {
 
     /** Every copy, gone: at sign-out and on a switch of instance. */
     fun clear(context: Context) {
-        for (name in listOf(VIEWING, SHARED)) runCatching { File(context.cacheDir, name).deleteRecursively() }
+        for (name in listOf(VIEWING, SHARED, CAMERA)) runCatching { File(context.cacheDir, name).deleteRecursively() }
     }
 
     /** When the process starts: no viewer is open, so their copies go; the shared ones by their age. */
     fun atStart(context: Context) {
         runCatching { File(context.cacheDir, VIEWING).deleteRecursively() }
         sweepShared(context)
+        // A photo being taken right now is younger than this; one left from a failed upload is not.
+        sweep(File(context.cacheDir, CAMERA), System.currentTimeMillis(), SHARED_KEPT_MS)
     }
 
     /** The shared copies older than [olderThanMs], and no other. */

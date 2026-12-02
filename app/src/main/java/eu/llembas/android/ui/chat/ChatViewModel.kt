@@ -44,7 +44,10 @@ import eu.llembas.android.api.serving
 import eu.llembas.android.api.whereabouts
 import eu.llembas.android.auth.Instance
 import eu.llembas.android.lembas
+import eu.llembas.android.share.SharedRefused
+import eu.llembas.android.share.SharedSource
 import eu.llembas.android.ui.explain
+import eu.llembas.android.ui.files.FileCache
 import eu.llembas.android.ui.files.noSuchRoute
 import eu.llembas.android.whileOpen
 import kotlinx.coroutines.CancellationException
@@ -135,6 +138,14 @@ data class Draft(
     /** The next message asks for a picture (`force_tool: image_generate`); cleared once sent. */
     val image: Boolean = false,
 )
+
+/**
+ * Whether an address to attach is the photo the camera wrote for the composer: one of this
+ * app's own provider ([own], its authority), in the camera's folder ([segments]: the address's
+ * path). Only that is read with the app's own rights; a copy of one of the account's files
+ * that the same provider holds for another app is not a photo, whoever names it.
+ */
+fun composerPhoto(authority: String?, segments: List<String>, own: String): Boolean = authority == own && segments.size == 2 && segments[0] == FileCache.CAMERA
 
 /** The one tool a message may force (the server's `FORCEABLE_TOOLS`): make a picture. */
 const val IMAGE_TOOL = "image_generate"
@@ -1144,20 +1155,28 @@ class ChatViewModel(app: Application) :
         viewModelScope.launch {
             uploadBegins()
             try {
-                val resolver = getApplication<Application>().contentResolver
+                val app = getApplication<Application>()
+                val resolver = app.contentResolver
                 for (uri in uris) {
+                    // The one address of this app's own that is taken: the photo the camera wrote for
+                    // the composer. Every other is a picker's word -- which may be any app's -- and is
+                    // opened as a share's is (SharedSource): never a file of this app's own.
+                    val photo = composerPhoto(uri.authority, uri.pathSegments, photoAuthority)
                     val (name, bytes) = withContext(Dispatchers.IO) {
                         val name = resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
                             if (c.moveToFirst()) c.getString(0) else null
                         } ?: "file"
-                        name to (resolver.openInputStream(uri)?.use { it.readBytes() } ?: ByteArray(0))
+                        val stream = if (photo) resolver.openInputStream(uri) else SharedSource.open(app, uri)
+                        name to (stream?.use { it.readBytes() } ?: ByteArray(0))
                     }
                     val mime = resolver.getType(uri) ?: "application/octet-stream"
                     val stored = api().upload(name, mime, bytes, _state.value.chat?.id)
                     _state.update { it.copy(pending = it.pending + stored) }
                     // A photo the camera took for this message is the server's now.
-                    if (uri.authority == photoAuthority) runCatching { resolver.delete(uri, null, null) }
+                    if (photo) runCatching { resolver.delete(uri, null, null) }
                 }
+            } catch (_: SharedRefused) {
+                _state.update { it.copy(error = getApplication<Application>().getString(R.string.share_refused)) }
             } catch (e: Exception) {
                 fail(e)
             }
@@ -1223,7 +1242,7 @@ class ChatViewModel(app: Application) :
      */
     override fun photoTarget(): Uri {
         val app = getApplication<Application>()
-        val dir = File(app.cacheDir, "camera").apply { mkdirs() }
+        val dir = File(app.cacheDir, FileCache.CAMERA).apply { mkdirs() }
         val file = File(dir, "photo-${System.currentTimeMillis()}.jpg")
         return FileProvider.getUriForFile(app, photoAuthority, file)
     }
