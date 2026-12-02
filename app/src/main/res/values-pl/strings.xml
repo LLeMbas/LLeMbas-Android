@@ -4,7 +4,7 @@
     <string name="device_name">LLeMbas na Androida</string>
     <string name="share_label">Zapytaj LLeMbas</string>
     <string name="tile_ask">Zapytaj LLeMbas</string>
-    <string name="signin_intro">Zaloguj się do instancji LLeMbas. Ten telefon zatwierdza się w przeglądarce, tak jak CLI.</string>
+    <string name="signin_intro">Zaloguj się do instancji LLeMbas. Ten telefon zatwierdza się w przeglądarce.</string>
     <string name="signin_address">Adres instancji</string>
     <string name="signin_continue">Kontynuuj</string>
     <string name="signin_code_intro">Otwórz instancję w przeglądarce, zaloguj się i zatwierdź ten kod:</string>
@@ -12,7 +12,7 @@
     <string name="signin_denied">Logowanie zostało odrzucone.</string>
     <string name="signin_expired">Kod wygasł, zanim został zatwierdzony. Spróbuj ponownie.</string>
     <string name="signin_too_old">Ta instancja działa na starszym LLeMbas. Ta aplikacja wymaga LLeMbas 2.0 lub nowszego.</string>
-    <string name="signin_too_new">Ta instancja używa nowszego API aplikacji niż ta aplikacja. Zaktualizuj aplikację.</string>
+    <string name="signin_too_new">Ta instancja jest nowsza, niż obsługuje ta aplikacja. Zaktualizuj aplikację.</string>
     <string name="signin_not_lembas">Pod tym adresem nie ma instancji LLeMbas.</string>
     <string name="signin_failed">Nie udało się dokończyć logowania (%1$s). Spróbuj ponownie.</string>
     <string name="signin_app_too_old">Ta instancja wymaga LLeMbas dla Androida %1$s lub nowszego, a to jest %2$s. Zaktualizuj aplikację.</string>
@@ -29,10 +29,10 @@
     <string name="new_chat">Nowy czat</string>
     <string name="empty_chats">Nie ma jeszcze czatów. Nie każdy, kto błądzi, jest zgubiony — zacznij jeden.</string>
     <string name="new_agent_chat">Nowy czat agenta</string>
-    <string name="agent_device">Urządzenie</string>
-    <string name="agent_no_device">Żadne urządzenie nie jest teraz połączone. Uruchom `lembas service` na komputerze zalogowanym do tej instancji i wróć.</string>
-    <string name="agent_directory">Folder na urządzeniu</string>
-    <string name="agent_directory_hint">Puste: pierwszy folder urządzenia</string>
+    <string name="agent_device">Komputer</string>
+    <string name="agent_no_device">Żaden komputer nie jest teraz połączony. Uruchom usługę LLeMbas CLI (lembas service) na komputerze zalogowanym do tej instancji i wróć.</string>
+    <string name="agent_directory">Folder na komputerze</string>
+    <string name="agent_directory_hint">Puste: pierwszy folder komputera</string>
     <string name="empty_chat">O czym porozmawiamy?</string>
     <string name="loading_line">Lembasy się pieczą…</string>
     <string name="archive">Archiwizuj</string>
@@ -360,7 +360,7 @@
     <string name="viewer_copy">Kopiuj</string>
     <string name="viewer_html_source">To jest źródło strony. Otwórz ją w przeglądarce, aby zobaczyć samą stronę.</string>
     <string name="viewer_long_markdown">Długi plik, dlatego jest pokazany jako zwykły tekst.</string>
-    <string name="viewer_unavailable">Ten serwer nie potrafi jeszcze przekazać pliku aplikacji. Otwórz go w przeglądarce.</string>
+    <string name="viewer_unavailable">Ta instancja nie potrafi jeszcze przekazać pliku aplikacji. Otwórz go w przeglądarce.</string>
     <string name="viewer_too_large">Ten plik jest za duży, by go pokazać; można pokazać najwyżej 1 MB.</string>
     <string name="viewer_not_text">To nie jest plik tekstowy, więc nie jest tu pokazywany.</string>
     <string name="files">Pliki</string>
@@ -477,6 +477,8 @@
     <string name="sign_out">Wyloguj się</string>
     <string name="add_instance">Dodaj instancję</string>
     <string name="instance_default">Domyślny</string>
+    <string name="instance_set_default">Ustaw jako domyślną</string>
+    <string name="instance_switch">Przełącz instancję</string>
     <string name="settings_theme">Motyw</string>
     <string name="theme_system">Jak system</string>
     <string name="theme_moria">Moria (ciemny)</string>
@@ -517,7 +519,7 @@
     <string name="update_available">Dostępna jest wersja %1$s. Dotknij, aby otworzyć jej stronę wydania.</string>
     <string name="update_install">Zainstaluj %1$s</string>
     <string name="update_auto">Szukaj nowych wersji</string>
-    <string name="update_auto_line">Najwyżej raz dziennie, przy uruchomieniu, aplikacja pyta twoją instancję, które wydanie do niej pasuje (przy starszej instancji odczytuje listę wydań z GitHuba), i daje znać powiadomieniem, gdy jest nowsze. Nic o tobie nie jest wysyłane nigdzie indziej. W wersji beta domyślnie włączone, w przeciwnym razie wyłączone.</string>
+    <string name="update_auto_line">Najwyżej raz dziennie, przy uruchomieniu, aplikacja pyta Twoją instancję, które wydanie do niej pasuje — albo odczytuje listę wydań z GitHuba, gdy instancja nie potrafi tego powiedzieć — i daje znać powiadomieniem, gdy jest nowsze. Z żadnym z tych zapytań nie jest wysyłane nic o Tobie. W wersji beta domyślnie włączone, w przeciwnym razie wyłączone.</string>
     <string name="update_betas">Uwzględniaj bety</string>
     <string name="update_betas_line">Proponuj też wersje testowe, nie tylko wydania. Domyślnie włączone, gdy ta aplikacja sama jest betą.</string>
     <string name="channel_updates">Aktualizacje aplikacji</string>
@@ -564,7 +566,7 @@
     <string name="experimental">Eksperymentalne</string>
     <string name="wake_experimental_line">Nowość, sprawdzona na razie na niewielu telefonach. Może nie usłyszeć frazy, uruchomić się przez pomyłkę albo usłyszeć Cię i mimo to nie otworzyć asystenta.</string>
     <string name="assistant_voice_experimental_line">Eksperymentalne: samoczynne słuchanie po otwarciu asystenta, rozpoznawanie, że skończyłeś mówić, oraz rozmowa głosowa są nowe i nie na każdym telefonie działają jeszcze dobrze. Wpisanie pytania i przycisk mikrofonu działają zawsze.</string>
-    <string name="assist_wake_word_hint">Bez słowa aktywującego, chyba że chcesz: Ustawienia › Asystent › Słowo aktywujące włącza własne słowo LLeMbas, na tym telefonie.</string>
+    <string name="assist_wake_word_hint">Bez słowa aktywującego, chyba że chcesz: Ustawienia › Słowo aktywujące włącza własne słowo LLeMbas, na tym telefonie.</string>
     <string name="channel_wake">Słowo aktywujące</string>
     <string name="wake_word">Słowo aktywujące</string>
     <string name="wake_word_listen">Nasłuchuj słowa aktywującego</string>
@@ -683,7 +685,7 @@
     <string name="assistant_listens">Zacznij słuchać po otwarciu asystenta</string>
     <string name="voice_input">Wprowadzanie głosowe</string>
     <string name="voice_input_lembas">LLeMbas</string>
-    <string name="voice_input_lembas_line">Zamiana mowy na tekst Twojej instancji, przez serwer. Nagranie trafia do Twojej instancji i nigdzie indziej.</string>
+    <string name="voice_input_lembas_line">Zamiana mowy na tekst Twojej instancji. Ten telefon wysyła nagranie tylko do Twojej instancji; instancja zapisuje je modelem mowy, który jest w niej ustawiony.</string>
     <string name="voice_input_phone">Telefon (Google lub systemowy)</string>
     <string name="voice_input_phone_line">Własne rozpoznawanie mowy telefonu. Słowa pojawiają się w trakcie mówienia; nagranie trafia tam, dokąd wyśle je to rozpoznawanie.</string>
     <string name="voice_input_phone_none">Ten telefon nie ma własnego rozpoznawania mowy.</string>
@@ -722,7 +724,7 @@
     <string name="schedule_watch_command_hint">Opcjonalne, na komputerze. Uruchamiane w folderze przed każdym uruchomieniem; gdy jego wynik jest taki sam jak ostatnio, uruchomienie kończy się w tym miejscu. Polecenie, o które tryb by zapytał, jest odrzucane.</string>
     <string name="schedule_watch_timeout">Polecenie może trwać (sekundy)</string>
     <string name="schedule_watch_timeout_hint">Potem jest zatrzymywane, a uruchomienie kończy się błędem.</string>
-    <string name="schedule_chat_drops_watch">To zadanie obserwuje polecenie na swoim komputerze. Jako zadanie typu Chat już tego nie robi: uruchamia się za każdym razem.</string>
+    <string name="schedule_chat_drops_watch">To zadanie obserwuje polecenie na swoim komputerze. Jako zadanie typu Czat już tego nie robi: uruchamia się za każdym razem.</string>
     <string name="schedule_folder_model">Zwykły model folderu</string>
     <string name="schedule_folder_model_hint">Zwykły model folderu to ten, którego ostatnio użyłeś w tym folderze na tym komputerze — komputer go pamięta, a każde uruchomienie go o niego pyta — albo twój model domyślny, gdy takiego nie ma. Model wybrany tutaj jest modelem uruchomienia, niezależnie od modelu folderu. Uruchomienie nigdy nie zmienia modelu folderu.</string>
     <string name="schedule_first_free_model">Pierwszy wolny z modeli do harmonogramów</string>

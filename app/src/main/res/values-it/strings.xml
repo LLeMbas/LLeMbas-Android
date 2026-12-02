@@ -4,7 +4,7 @@
     <string name="device_name">LLeMbas per Android</string>
     <string name="share_label">Chiedi a LLeMbas</string>
     <string name="tile_ask">Chiedi a LLeMbas</string>
-    <string name="signin_intro">Accedi a un\'istanza LLeMbas. Approvi questo telefono nel browser, come faresti con la CLI.</string>
+    <string name="signin_intro">Accedi a un\'istanza LLeMbas. Approvi questo telefono nel browser.</string>
     <string name="signin_address">Indirizzo dell\'istanza</string>
     <string name="signin_continue">Continua</string>
     <string name="signin_code_intro">Apri l\'istanza nel browser, accedi e approva questo codice:</string>
@@ -12,7 +12,7 @@
     <string name="signin_denied">L\'accesso è stato rifiutato.</string>
     <string name="signin_expired">Il codice è scaduto prima di essere approvato. Riprova.</string>
     <string name="signin_too_old">Questa istanza usa una versione precedente di LLeMbas. Questa app richiede LLeMbas 2.0 o successivo.</string>
-    <string name="signin_too_new">Questa istanza usa un\'API per l\'app più recente di questa app. Aggiorna l\'app.</string>
+    <string name="signin_too_new">Questa istanza è più recente di quanto questa app supporti. Aggiorna l\'app.</string>
     <string name="signin_not_lembas">Non c\'è nessuna istanza LLeMbas a quell\'indirizzo.</string>
     <string name="signin_failed">Non è stato possibile completare l\'accesso (%1$s). Riprova.</string>
     <string name="signin_app_too_old">Questa istanza richiede LLeMbas per Android %1$s o successivo, e questa è la %2$s. Aggiorna l\'app.</string>
@@ -29,10 +29,10 @@
     <string name="new_chat">Nuova chat</string>
     <string name="empty_chats">Ancora nessuna chat. Non tutti quelli che vagano sono perduti — iniziane una.</string>
     <string name="new_agent_chat">Nuova chat agente</string>
-    <string name="agent_device">Dispositivo</string>
-    <string name="agent_no_device">Nessun dispositivo è collegato ora. Avvia `lembas service` su un computer connesso a questa istanza, poi torna qui.</string>
-    <string name="agent_directory">Cartella sul dispositivo</string>
-    <string name="agent_directory_hint">Vuoto: la prima cartella del dispositivo</string>
+    <string name="agent_device">Computer</string>
+    <string name="agent_no_device">Nessun computer è collegato ora. Avvia il servizio della CLI di LLeMbas (lembas service) su un computer connesso a questa istanza, poi torna qui.</string>
+    <string name="agent_directory">Cartella sul computer</string>
+    <string name="agent_directory_hint">Vuoto: la prima cartella del computer</string>
     <string name="empty_chat">Di cosa parliamo?</string>
     <string name="loading_line">I lembas stanno cuocendo…</string>
     <string name="archive">Archivia</string>
@@ -360,7 +360,7 @@
     <string name="viewer_copy">Copia</string>
     <string name="viewer_html_source">Questo è il sorgente della pagina. Aprila nel browser per vedere la pagina.</string>
     <string name="viewer_long_markdown">Un file lungo, quindi è mostrato come testo semplice.</string>
-    <string name="viewer_unavailable">Questo server non può ancora passare il file all\'app. Aprilo invece nel browser.</string>
+    <string name="viewer_unavailable">Questa istanza non può ancora passare il file all\'app. Aprilo invece nel browser.</string>
     <string name="viewer_too_large">Questo file è troppo grande da mostrare; si può mostrare al massimo 1 MB.</string>
     <string name="viewer_not_text">Non è un file di testo, quindi non viene mostrato qui.</string>
     <string name="files">File</string>
@@ -477,6 +477,8 @@
     <string name="sign_out">Esci</string>
     <string name="add_instance">Aggiungi un\'istanza</string>
     <string name="instance_default">Predefinito</string>
+    <string name="instance_set_default">Imposta come predefinita</string>
+    <string name="instance_switch">Cambia istanza</string>
     <string name="settings_theme">Tema</string>
     <string name="theme_system">Come il sistema</string>
     <string name="theme_moria">Moria (scuro)</string>
@@ -485,7 +487,7 @@
     <string name="language_hint">Solo l\'interfaccia. I modelli rispondono nella lingua in cui scrivi loro, qualunque cosa dica questa impostazione.</string>
     <string name="language_account">Come il mio account</string>
     <string name="language_account_is">Come il mio account: %1$s</string>
-    <string name="language_account_unknown">Non ancora letta dalla sua istanza</string>
+    <string name="language_account_unknown">Non ancora letta dalla tua istanza</string>
     <string name="language_phone">Lingua del telefono</string>
     <string name="language_phone_is">Lingua del telefono: %1$s</string>
     <string name="settings_notifications">Notifiche</string>
@@ -517,7 +519,7 @@
     <string name="update_available">%1$s è disponibile. Tocca per aprire la pagina della release.</string>
     <string name="update_install">Installa %1$s</string>
     <string name="update_auto">Cerca nuove versioni</string>
-    <string name="update_auto_line">Al massimo una volta al giorno, all’avvio, l’app chiede alla sua istanza quale release le corrisponde (con un’istanza più vecchia, legge l’elenco delle release su GitHub) e la avvisa con una notifica quando ce n’è una più recente. Nulla su di lei viene inviato altrove. Attivo per impostazione predefinita in una beta, altrimenti disattivato.</string>
+    <string name="update_auto_line">Al massimo una volta al giorno, all’avvio, l’app chiede alla tua istanza quale release le corrisponde — oppure legge l’elenco delle release su GitHub quando l’istanza non sa dirlo — e ti avvisa con una notifica quando ce n’è una più recente. Con nessuna delle due richieste viene inviato qualcosa su di te. Attivo per impostazione predefinita in una beta, altrimenti disattivato.</string>
     <string name="update_betas">Includi le beta</string>
     <string name="update_betas_line">Offri anche le versioni di prova, non solo le release. Attivo per impostazione predefinita quando questa app è essa stessa una beta.</string>
     <string name="channel_updates">Aggiornamenti dell’app</string>
@@ -528,9 +530,9 @@
     <string name="assist_open_app">Apri l\'app</string>
     <string name="assist_open_in_app">Continua nell\'app</string>
     <string name="assist_use_screen">Usa lo schermo</string>
-    <string name="assist_screen_both">Il testo dello schermo e uno screenshot accompagnano la sua prossima domanda.</string>
-    <string name="assist_screen_text">Il testo dello schermo accompagna la sua prossima domanda.</string>
-    <string name="assist_screen_shot">Uno screenshot accompagna la sua prossima domanda.</string>
+    <string name="assist_screen_both">Il testo dello schermo e uno screenshot accompagnano la tua prossima domanda.</string>
+    <string name="assist_screen_text">Il testo dello schermo accompagna la tua prossima domanda.</string>
+    <string name="assist_screen_shot">Uno screenshot accompagna la tua prossima domanda.</string>
     <string name="assist_quick_summarise">Riassumi</string>
     <string name="assist_quick_summarise_prompt">Riassumi cosa c’è sul mio schermo.</string>
     <string name="assist_quick_translate">Traduci</string>
@@ -546,7 +548,7 @@
     <string name="assist_voice_reply_off">Risposta vocale disattivata</string>
     <string name="assist_read_aloud">Leggi ad alta voce</string>
     <string name="assist_stop_reading">Interrompi la lettura</string>
-    <string name="assist_answer_in_app">Questa risposta attende una sua decisione: la apra nell’app.</string>
+    <string name="assist_answer_in_app">Questa risposta attende una tua decisione: aprila nell’app.</string>
     <string name="assist_send_now">Invia ciò che ho detto</string>
     <string name="assist_say_it">Lo dica, poi faccia una pausa</string>
     <string name="assist_type">Scrivi invece</string>
@@ -564,7 +566,7 @@
     <string name="experimental">Sperimentale</string>
     <string name="wake_experimental_line">Nuovo e provato finora su pochi telefoni. Può non sentire la frase, attivarsi per errore, oppure sentirti e non aprire comunque l’assistente.</string>
     <string name="assistant_voice_experimental_line">Sperimentale: l’ascolto automatico all’apertura dell’assistente, il riconoscimento di quando hai finito di parlare e la conversazione a voce sono nuovi e non funzionano ancora bene su tutti i telefoni. Scrivere una domanda e il pulsante del microfono funzionano sempre.</string>
-    <string name="assist_wake_word_hint">Nessuna parola di attivazione, a meno che tu non la voglia: Impostazioni › Assistente › Parola di attivazione attiva quella di LLeMbas, su questo telefono.</string>
+    <string name="assist_wake_word_hint">Nessuna parola di attivazione, a meno che tu non la voglia: Impostazioni › Parola di attivazione attiva quella di LLeMbas, su questo telefono.</string>
     <string name="channel_wake">Parola di attivazione</string>
     <string name="wake_word">Parola di attivazione</string>
     <string name="wake_word_listen">Ascolta una parola di attivazione</string>
@@ -683,9 +685,9 @@
     <string name="assistant_listens">Inizia ad ascoltare all’apertura dell’assistente</string>
     <string name="voice_input">Input vocale</string>
     <string name="voice_input_lembas">LLeMbas</string>
-    <string name="voice_input_lembas_line">La trascrizione della sua istanza, tramite il server. La registrazione va alla sua istanza e da nessun’altra parte.</string>
+    <string name="voice_input_lembas_line">La trascrizione della tua istanza. Questo telefono invia la registrazione solo alla tua istanza; l’istanza la trascrive con il modello vocale configurato lì.</string>
     <string name="voice_input_phone">Telefono (Google o quello di sistema)</string>
-    <string name="voice_input_phone_line">Il riconoscimento vocale del telefono. Le parole appaiono mentre parla; la registrazione va dove la manda quel riconoscimento.</string>
+    <string name="voice_input_phone_line">Il riconoscimento vocale del telefono. Le parole appaiono mentre parli; la registrazione va dove la manda quel riconoscimento.</string>
     <string name="voice_input_phone_none">Questo telefono non ha un riconoscimento vocale proprio.</string>
     <string name="voice_input_hint">La usano l’assistente e il microfono di una chat. Con LLeMbas l’assistente mostra le parole con un attimo di ritardo e una pausa le invia, e una chat le scrive quando si ferma; con il riconoscimento del telefono appaiono mentre parla.</string>
     <string name="share_sending">Invio a LLeMbas…</string>

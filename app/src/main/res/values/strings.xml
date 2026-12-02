@@ -5,7 +5,7 @@
     <string name="device_name">LLeMbas for Android</string>
     <string name="share_label">Ask LLeMbas</string>
     <string name="tile_ask">Ask LLeMbas</string>
-    <string name="signin_intro">Sign in to a LLeMbas instance. You approve this phone in the browser, as you would the CLI.</string>
+    <string name="signin_intro">Sign in to a LLeMbas instance. You approve this phone in the browser.</string>
     <string name="signin_address">Instance address</string>
     <string name="signin_continue">Continue</string>
     <string name="signin_code_intro">Open the instance in the browser, sign in, and approve this code:</string>
@@ -13,7 +13,7 @@
     <string name="signin_denied">The sign-in was refused.</string>
     <string name="signin_expired">The code expired before it was approved. Try again.</string>
     <string name="signin_too_old">This instance runs an older LLeMbas. This app needs LLeMbas 2.0 or newer.</string>
-    <string name="signin_too_new">This instance speaks a newer app API than this app. Update the app.</string>
+    <string name="signin_too_new">This instance is newer than this app can work with. Update the app.</string>
     <string name="signin_not_lembas">There is no LLeMbas instance at that address.</string>
     <string name="signin_failed">The sign-in could not be completed (%1$s). Try again.</string>
     <string name="signin_app_too_old">This instance needs LLeMbas for Android %1$s or newer, and this is %2$s. Update the app.</string>
@@ -30,10 +30,10 @@
     <string name="new_chat">New chat</string>
     <string name="empty_chats">No chats yet. Not all those who wander are lost — start one.</string>
     <string name="new_agent_chat">New agent chat</string>
-    <string name="agent_device">Device</string>
-    <string name="agent_no_device">No device is linked right now. Start `lembas service` on a computer signed in to this instance, then come back.</string>
-    <string name="agent_directory">Folder on the device</string>
-    <string name="agent_directory_hint">Empty: the device\'s first folder</string>
+    <string name="agent_device">Computer</string>
+    <string name="agent_no_device">No computer is linked right now. Start the LLeMbas CLI\'s service (lembas service) on a computer signed in to this instance, then come back.</string>
+    <string name="agent_directory">Folder on the computer</string>
+    <string name="agent_directory_hint">Empty: the computer\'s first folder</string>
     <string name="empty_chat">What shall we talk about?</string>
     <string name="loading_line">Baking lembas…</string>
     <string name="archive">Archive</string>
@@ -362,7 +362,7 @@
     <string name="viewer_copy">Copy</string>
     <string name="viewer_html_source">This is the page\'s source. Open it in the browser to see the page itself.</string>
     <string name="viewer_long_markdown">A long file, so it is shown as plain text.</string>
-    <string name="viewer_unavailable">This server cannot hand the file to the app yet. Open it in the browser instead.</string>
+    <string name="viewer_unavailable">This instance cannot hand the file to the app yet. Open it in the browser instead.</string>
     <string name="viewer_too_large">This file is too large to show here; at most 1 MB can be shown.</string>
     <string name="viewer_not_text">This is not a text file, so it is not shown here.</string>
     <string name="files">Files</string>
@@ -521,7 +521,7 @@
     <string name="update_available">%1$s is available. Tap to open its release page.</string>
     <string name="update_install">Install %1$s</string>
     <string name="update_auto">Look for new versions</string>
-    <string name="update_auto_line">At most once a day, when the app starts, it asks your instance which release goes with it (an older instance: the list of releases on GitHub) and tells you in a notification when there is a newer one. Nothing about you is sent anywhere else. On by default in a beta, off otherwise.</string>
+    <string name="update_auto_line">At most once a day, when the app starts, it asks your instance which release goes with it — or reads the list of releases on GitHub when the instance cannot say — and tells you in a notification when there is a newer one. Nothing about you is sent with either request. On by default in a beta, off otherwise.</string>
     <string name="update_betas">Include betas</string>
     <string name="update_betas_line">Offer test versions as well as releases. On by default when this app is itself a beta.</string>
     <string name="channel_updates">App updates</string>
@@ -568,7 +568,7 @@
     <string name="experimental">Experimental</string>
     <string name="wake_experimental_line">New, and tried on few phones so far. It may miss the phrase, start by mistake, or hear you and still not open the assistant.</string>
     <string name="assistant_voice_experimental_line">Experimental: listening by itself when the assistant opens, noticing when you have finished speaking, and the spoken conversation are new and do not work well on every phone yet. Typing a question and the microphone button always work.</string>
-    <string name="assist_wake_word_hint">No wake word unless you want one: Settings › Assistant › Wake word turns on LLeMbas\'s own, on this phone.</string>
+    <string name="assist_wake_word_hint">No wake word unless you want one: Settings › Wake word turns on LLeMbas\'s own, on this phone.</string>
     <string name="channel_wake">Wake word</string>
     <string name="wake_word">Wake word</string>
     <string name="wake_word_listen">Listen for a wake word</string>
@@ -687,7 +687,7 @@
     <string name="assistant_listens">Start listening when the assistant opens</string>
     <string name="voice_input">Voice input</string>
     <string name="voice_input_lembas">LLeMbas</string>
-    <string name="voice_input_lembas_line">Your instance\'s speech-to-text, through the server. The recording goes to your instance and nowhere else.</string>
+    <string name="voice_input_lembas_line">Your instance\'s speech-to-text. This phone sends the recording to your instance only; the instance writes it down with the speech model set up there.</string>
     <string name="voice_input_phone">Phone (Google or the system\'s)</string>
     <string name="voice_input_phone_line">The phone\'s own recogniser. The words appear as you speak; the recording goes wherever that recogniser sends it.</string>
     <string name="voice_input_phone_none">This phone has no speech recogniser of its own.</string>

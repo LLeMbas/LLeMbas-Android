@@ -11,7 +11,7 @@ digital assistant -- hold the power button and ask.
 - **Your instance, nobody else's.** Nothing is predefined: the app talks to the address you give
   it, and to nothing else.
 
-> **Alpha.** 0.x versions may change how things work between releases.
+> **Beta.** These are the betas of 1.0.0: how things work may still change from one to the next.
 
 ## Install
 
@@ -40,7 +40,7 @@ certificate). The app trusts CAs you installed, as the browser does.
   digital assistant app. On Samsung phones also set Settings › Advanced features › Side button ›
   Press and hold › Digital assistant.
 
-A wake word is there if you want one, off by default: Settings › Assistant › Wake word, a
+A wake word is there if you want one, off by default: Settings › Wake word, a
 greeting and a name in English ("Hey Assistant"). Android reserves its low-power, always-on
 hotword detection for the system's own preinstalled assistant, so LLeMbas listens with an
 on-device engine in a microphone service, with a notification up the whole time; nothing leaves
