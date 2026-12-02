@@ -411,8 +411,6 @@ class ApiClient(val base: String, private val token: String, val http: OkHttpCli
 
     suspend fun team(chatId: String, since: Int = 0): TeamView = get<TeamEnvelope>("/chats/$chatId/team?since=$since").team
 
-    suspend fun stopMember(chatId: String, name: String): List<String> = send<Stopped>("POST", "/chats/$chatId/team/${segment(name)}/stop", null).stopped
-
     // --- Scheduled tasks (`/api/v2/schedules`; shapes in api/Schedules.kt) ----------------------
 
     /** Every schedule of this person, newest first, each with its last run. */
@@ -436,9 +434,6 @@ class ApiClient(val base: String, private val token: String, val http: OkHttpCli
             model?.let { put("model", it) }
         },
     )
-
-    /** A rule read back: cleaned, in words, and its next runs. An empty rule cannot run. */
-    suspend fun previewRule(rule: JsonObject): RulePreview = send("POST", "/schedules/preview", buildJsonObject { put("rule", rule) })
 
     /**
      * Save what the compile made of [words]: a new schedule (201), or with [id] the one being
@@ -668,17 +663,6 @@ class ApiClient(val base: String, private val token: String, val http: OkHttpCli
         buildJsonObject {
             put("path", path)
             put("name", name)
-        },
-    )
-
-    /** Copy [path] into the directory [to]; the answer's `copied` says what the copy is called. */
-    suspend fun copyFile(path: String, to: String, name: String? = null): FileListing = send(
-        "POST",
-        "/files/copy",
-        buildJsonObject {
-            put("path", path)
-            put("to", to)
-            name?.let { put("name", it) }
         },
     )
 
