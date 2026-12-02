@@ -5,6 +5,8 @@ releases are the betas of 1.0.0 and come off `dev`; a release without a suffix c
 
 ## Unreleased
 
+## [1.0.0-beta.18] — 2026-12-03
+
 A round of checking: the code, the words, what an outside app can make the app do. Fixes only.
 
 ### Fixed
