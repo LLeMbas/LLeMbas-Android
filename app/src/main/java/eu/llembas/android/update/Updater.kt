@@ -14,6 +14,7 @@ import eu.llembas.android.api.AppRelease
 import eu.llembas.android.api.LembasJson
 import eu.llembas.android.api.SharedHttp
 import eu.llembas.android.api.await
+import eu.llembas.android.api.olderThan
 import eu.llembas.android.lembas
 import eu.llembas.android.notify.NotificationAccess
 import kotlinx.coroutines.Dispatchers
@@ -98,8 +99,9 @@ class Updater(private val context: Context) {
             }
             install(apk)
             context.getString(R.string.update_installing, latest.version)
-        } catch (e: Exception) {
-            e.message ?: context.getString(R.string.update_unreachable)
+        } catch (_: Exception) {
+            // Never a library's own words on the screen: the manifest or the file did not come.
+            context.getString(R.string.update_unreachable)
         }
     }
 
@@ -146,17 +148,12 @@ class Updater(private val context: Context) {
     companion object {
         const val MANIFEST = "https://llembas.eu/android/latest.json"
 
-        /** Whether `a` is a later x.y.z than `b`. */
-        fun newer(a: String, b: String): Boolean {
-            val left = a.split(".").map { it.toIntOrNull() ?: 0 }
-            val right = b.split(".").map { it.toIntOrNull() ?: 0 }
-            for (i in 0 until maxOf(left.size, right.size)) {
-                val l = left.getOrElse(i) { 0 }
-                val r = right.getOrElse(i) { 0 }
-                if (l != r) return l > r
-            }
-            return false
-        }
+        /**
+         * Whether the version `a` is later than `b`, by the one rule the app compares versions
+         * with ([olderThan]): a release is later than every beta of itself, so a beta is offered
+         * the release it was a test of. A version that cannot be read is never later.
+         */
+        fun newer(a: String, b: String): Boolean = olderThan(b, a)
     }
 }
 

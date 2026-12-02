@@ -163,7 +163,9 @@ fun Composer(state: ChatState, actions: ChatActions, agent: Boolean, onTune: () 
     var text by rememberSaveable { mutableStateOf(initial) }
     var attachMenu by remember { mutableStateOf(false) }
     var listening by remember { mutableStateOf(false) }
-    var photo by remember { mutableStateOf<Uri?>(null) }
+    // Kept across the screen being made again: the camera is held sideways as often as not, and
+    // the photo that comes back then must still know where it was taken to.
+    var photo by rememberSaveable { mutableStateOf<Uri?>(null) }
     val recorder = remember { Recorder(scope) }
     val phone = remember { PhoneRecognizer(context) }
     // What was typed before the phone's recogniser began: its words go after it as they come.

@@ -244,7 +244,8 @@ fun SignInScreen(onDone: () -> Unit = {}, onCancel: (() -> Unit)? = null, model:
     val knownBases by context.lembas.instances.instances.collectAsState(initial = emptyList())
     val distinctBases = knownBases.map { it.base }.distinct()
     Column(
-        modifier = Modifier.fillMaxSize().safeDrawingPadding().imePadding().padding(24.dp),
+        // It scrolls: a long sentence about a certificate, large type and the keyboard up must not push Continue out of reach.
+        modifier = Modifier.fillMaxSize().safeDrawingPadding().imePadding().verticalScroll(rememberScrollState()).padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {

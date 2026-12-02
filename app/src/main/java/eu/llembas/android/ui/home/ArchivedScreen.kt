@@ -40,8 +40,10 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import eu.llembas.android.R
 import eu.llembas.android.api.Chat
 import eu.llembas.android.lembas
+import eu.llembas.android.ui.appended
 import eu.llembas.android.ui.explain
 import eu.llembas.android.ui.theme.LocalPalette
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -67,13 +69,17 @@ class ArchivedViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    private var moreRead: Job? = null
+
+    /** The page after the last row: one read at a time, and no chat twice ([appended]). */
     fun more() {
+        if (moreRead?.isActive == true) return
         val last = _state.value.chats.lastOrNull() ?: return
-        viewModelScope.launch {
+        moreRead = viewModelScope.launch {
             try {
                 val api = getApplication<Application>().lembas.instances.client() ?: return@launch
                 val page = api.chats(archived = true, before = last.id)
-                _state.update { it.copy(chats = it.chats + page.chats, more = page.more) }
+                _state.update { it.copy(chats = appended(it.chats, page.chats) { chat -> chat.id }, more = page.more) }
             } catch (e: Exception) {
                 _state.update { it.copy(error = getApplication<Application>().explain(e)) }
             }

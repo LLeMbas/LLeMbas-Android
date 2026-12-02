@@ -106,6 +106,7 @@ import eu.llembas.android.api.saidWithConnection
 import eu.llembas.android.api.titleAmong
 import eu.llembas.android.lembas
 import eu.llembas.android.ui.DirectoryPicker
+import eu.llembas.android.ui.appended
 import eu.llembas.android.ui.explain
 import eu.llembas.android.ui.progressLineOf
 import eu.llembas.android.ui.theme.LocalPalette
@@ -424,12 +425,16 @@ class ScheduleViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    private var moreRead: Job? = null
+
+    /** The runs before the last row: one read at a time, and no run twice ([appended]). */
     fun more() {
+        if (moreRead?.isActive == true) return
         val schedule = _state.value.schedule ?: return
         val last = _state.value.runs.lastOrNull() ?: return
-        viewModelScope.launch {
+        moreRead = viewModelScope.launch {
             runCatching { getApplication<Application>().api().scheduleRuns(schedule.id, last.id) }
-                .onSuccess { page -> _state.update { it.copy(runs = it.runs + page.runs, more = page.more) } }
+                .onSuccess { page -> _state.update { it.copy(runs = appended(it.runs, page.runs) { row -> row.id }, more = page.more) } }
         }
     }
 

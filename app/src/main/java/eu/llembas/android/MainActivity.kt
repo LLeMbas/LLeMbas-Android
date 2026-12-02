@@ -233,7 +233,9 @@ class MainActivity : ComponentActivity() {
         val nav = rememberNavController()
         val drawer = rememberDrawerState(DrawerValue.Closed)
         val scope = rememberCoroutineScope()
-        val chats: ChatsViewModel = viewModel()
+        // One list per instance: what was read of one instance (its chats, its badge, whether it
+        // was refused as too old) is never shown, or held against, another after a switch.
+        val chats: ChatsViewModel = viewModel(key = "chats:" + instance.id)
         val list by chats.state.collectAsStateWithLifecycle()
         val instances by lembas.instances.instances.collectAsState(initial = emptyList())
         val defaultInstance by lembas.instances.defaultInstance.collectAsState(initial = null)

@@ -92,6 +92,7 @@ import eu.llembas.android.api.ReportsFrame
 import eu.llembas.android.api.SearchHit
 import eu.llembas.android.auth.Instance
 import eu.llembas.android.lembas
+import eu.llembas.android.ui.appended
 import eu.llembas.android.ui.explain
 import eu.llembas.android.ui.signin.unfit
 import eu.llembas.android.ui.theme.LocalPalette
@@ -368,13 +369,17 @@ class ChatsViewModel(app: Application) : AndroidViewModel(app) {
     /** How many `reports` frames have come: a list read that began before the last one is older than it. */
     private var reportsTold = 0
 
+    private var moreRead: Job? = null
+
+    /** The page after the last row. One read at a time, and no chat twice ([appended]): the list asks again whenever its end comes into view. */
     fun more() {
+        if (moreRead?.isActive == true) return
         val last = _state.value.chats.lastOrNull() ?: return
-        viewModelScope.launch {
+        moreRead = viewModelScope.launch {
             try {
                 val api = getApplication<Application>().lembas.instances.client() ?: return@launch
                 val page = api.chats(before = last.id)
-                _state.update { it.copy(chats = it.chats + page.chats, more = page.more) }
+                _state.update { it.copy(chats = appended(it.chats, page.chats) { chat -> chat.id }, more = page.more) }
             } catch (e: Exception) {
                 _state.update { it.copy(error = getApplication<Application>().explain(e)) }
             }
